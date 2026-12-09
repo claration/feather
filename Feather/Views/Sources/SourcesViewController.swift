@@ -315,8 +315,8 @@ extension SourcesViewController {
 				}
 			}
 		})
-		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
 		
+		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
 		present(alert, animated: true)
 	}
 }

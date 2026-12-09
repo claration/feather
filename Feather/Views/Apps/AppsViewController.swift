@@ -9,10 +9,8 @@ import UIKit
 import CoreData
 
 internal final class AppsViewController: ThemedCollectionViewController {
-	private enum Section: Int {
-		case main
-	}
-	
+	internal static let reuseIdentifier = String(describing: AppsViewController.self)
+
 	private lazy var unsignedFetchedResultsController = Storage.shared.makeFetchedResultsController(
 		for: Imported.self, 
 		key: \.date, 
@@ -25,7 +23,12 @@ internal final class AppsViewController: ThemedCollectionViewController {
 		delegate: self
 	)
 	
-	private var dataSource: UICollectionViewDiffableDataSource<Section, NSManagedObjectID>!
+	private enum Section: Int { case main }
+	private typealias DataSource = UICollectionViewDiffableDataSource<Section, NSManagedObjectID>
+	private typealias Snapshot = NSDiffableDataSourceSnapshot<Section, NSManagedObjectID>
+	
+	private var dataSource: DataSource!
+	private var downloadObserverToken: UUID?
 	
 	private var isSearching: Bool {
 		searchController.isActive && !(searchController.searchBar.text?.isEmpty ?? true)
@@ -36,6 +39,42 @@ internal final class AppsViewController: ThemedCollectionViewController {
 	}
 	
 	// MARK: Views
+
+	private lazy var addBarButtonItem: UIBarButtonItem = {
+		UIBarButtonItem(
+			image: UIImage(systemName: "plus"),
+			menu: UIMenu(
+				children: [
+					UIAction(
+						title: "Import from URL", 
+						image: UIImage(systemName: "link.badge.plus")
+					) { [weak self] _ in
+						self?.showManualAddAlert()
+					},
+					UIAction(
+						title: "Import from Files", 
+						image: UIImage(systemName: "doc.badge.plus")
+					) { [weak self] _ in
+						guard let self else { return }
+						let pickerVC = UIDocumentPickerViewController(
+							forOpeningContentTypes: [.ipa, .tipa], 
+							asCopy: true
+						)
+						
+						pickerVC.delegate = self
+						pickerVC.allowsMultipleSelection = true
+						self.present(pickerVC, animated: true, completion: nil)
+					}
+				]
+			)
+		)
+	}()
+
+	private lazy var loadingBarButtonItem: UIBarButtonItem = {
+		let indicator = UIActivityIndicatorView(style: .medium)
+		indicator.startAnimating()
+		return UIBarButtonItem(customView: indicator)
+	}()
 	
 	private lazy var segmentedControl: UISegmentedControl = {
 		let s = UISegmentedControl(items: ["Imported", "Signed"])
@@ -58,43 +97,47 @@ internal final class AppsViewController: ThemedCollectionViewController {
 		super.viewDidLoad()
 		self.title = "Apps"
 
-		let addButton = UIBarButtonItem(
-			image: UIImage(systemName: "plus"),
-			menu: UIMenu(
-				children: [
-					UIAction(
-						title: "Import from URL", 
-						image: UIImage(systemName: "link.badge.plus")
-					) { _ in
-						
-					},
-					UIAction(
-						title: "Import from Files", 
-						image: UIImage(systemName: "doc.badge.plus")
-					) { _ in
-						let pickerVC = UIDocumentPickerViewController(
-							forOpeningContentTypes: [.ipa, .tipa], 
-							asCopy: true
-						)
-						
-						pickerVC.delegate = self
-						pickerVC.allowsMultipleSelection = true
-						self.present(pickerVC, animated: true, completion: nil)
-					}
-				]
-			)
-		)
 		self.navigationItem.titleView = segmentedControl
-		self.navigationItem.rightBarButtonItem = addButton
+		self.navigationItem.rightBarButtonItem = addBarButtonItem
 
 		self.navigationItem.searchController = searchController
 		self.navigationItem.hidesSearchBarWhenScrolling = false
 		self.definesPresentationContext = true
 		
 		configureDataSource()
+		observeURLDownload()
 		try? unsignedFetchedResultsController.performFetch()
 		try? signedFetchedResultsController.performFetch()
 		applySnapshot(animatingDifferences: false)
+	}
+
+	private func observeURLDownload() {
+		Task { @MainActor [weak self] in
+			guard let self else { return }
+			let token = await DownloadTaskManager.shared.observe(uniqueID: Self.reuseIdentifier) { [weak self] _, status in
+				Task { @MainActor [weak self] in
+					guard let self else { return }
+					self.updateRightBarButton(for: status)
+				}
+			}
+			self.downloadObserverToken = token
+		}
+	}
+
+	@MainActor
+	private func updateRightBarButton(for status: DownloadTaskManager.Status) {
+		switch status {
+		case .downloading:
+			if let indicator = loadingBarButtonItem.customView as? UIActivityIndicatorView {
+				indicator.startAnimating()
+			}
+			navigationItem.rightBarButtonItem = loadingBarButtonItem
+		case .idle, .failed:
+			if let indicator = loadingBarButtonItem.customView as? UIActivityIndicatorView {
+				indicator.stopAnimating()
+			}
+			navigationItem.rightBarButtonItem = addBarButtonItem
+		}
 	}
 	
 	private func configureDataSource() {
@@ -102,7 +145,7 @@ internal final class AppsViewController: ThemedCollectionViewController {
 			cell.configure(using: app)
 		}
 		
-		dataSource = UICollectionViewDiffableDataSource<Section, NSManagedObjectID>(collectionView: collectionView) { [weak self] collectionView, indexPath, objectID in
+		dataSource = DataSource(collectionView: collectionView) { [weak self] collectionView, indexPath, objectID in
 			guard let self, let app = self.app(for: objectID) else {
 				return UICollectionViewCell()
 			}
@@ -122,7 +165,7 @@ internal final class AppsViewController: ThemedCollectionViewController {
 	}
 
 	internal func applySnapshot(animatingDifferences: Bool = true) {
-		var snapshot = NSDiffableDataSourceSnapshot<Section, NSManagedObjectID>()
+		var snapshot = Snapshot()
 		snapshot.appendSections([.main])
 		
 		let objects: [NSManagedObject] = segmentedControl.selectedSegmentIndex == 0
@@ -250,10 +293,47 @@ extension AppsViewController {
 			)
 		}
 	}
+	
+	@objc private func showManualAddAlert() {
+		let alert = UIAlertController(
+			title: "Import from URL",
+			message: nil,
+			preferredStyle: .alert
+		)
+		
+		alert.addTextField { textField in
+			textField.placeholder = "https://cdn.claration.dev/feather.ipa"
+			textField.keyboardType = .URL
+			textField.autocapitalizationType = .none
+			textField.autocorrectionType = .no
+		}
+		
+		alert.addAction(UIAlertAction(title: "Confirm", style: .default) { [weak alert] _ in
+			guard 
+				let text = alert?.textFields?.first?.text?.trimmingCharacters(
+					in: .whitespacesAndNewlines
+				),
+				let url = URL(string: text),
+				url.scheme != nil
+			else {
+				return 
+			}
+			
+			Task {
+				await importAndDownloadFromURL(url)
+			}
+		})
+		
+		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		present(alert, animated: true)
+	}
 }
 
 // MARK: Imports
 
-fileprivate func importAndDownloadFromURL(_ url: URL) async throws {
-	
+fileprivate func importAndDownloadFromURL(_ url: URL) async {
+	await DownloadTaskManager.shared.startDownload(
+		uniqueID: AppsViewController.reuseIdentifier,
+		from: url
+	)
 }
