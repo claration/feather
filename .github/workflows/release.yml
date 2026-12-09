@@ -6,6 +6,9 @@ on:
       - v*
   workflow_dispatch:
 
+env:
+  VERSION: ${{ github.ref_name }}
+
 jobs:
   build:
     runs-on: macos-latest
@@ -21,25 +24,17 @@ jobs:
 
       - name: Build
         run: | 
-          agvtool new-version -all $(git rev-parse HEAD)
           make
-
-      - name: Get Version
-        id: get_version
-        run: |
-          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" _build/Payload/*.app/Info.plist)
-          echo "VERSION=${VERSION}" >> $GITHUB_ENV
 
       - name: Create Release
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v3.0.2
         with:
-          name: Feather v${{ env.VERSION }}
-          tag_name: v${{ env.VERSION }}
+          name: Feather ${{ env.VERSION }}
+          tag_name: ${{ env.VERSION }}
+          prerelease: false
+          draft: true
           files: |
             packages/*
-          generate_release_notes: true
-          fail_on_unmatched_files: true
-          draft: true
         env:
           GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
