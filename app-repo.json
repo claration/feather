@@ -14,10 +14,10 @@
       "tintColor": "848ef9",
       "versions": [
         {
-          "version": "2.9.0",
-          "date": "2026-07-05T02:11:53Z",
+          "version": "2.10.1",
+          "date": "2026-12-09T05:49:34Z",
           "size": 12598584,
-          "downloadURL": "https://github.com/claration/Feather/releases/download/v2.9.0/Feather.ipa"
+          "downloadURL": "https://github.com/claration/feather/releases/download/v2.10.1/Feather.ipa"
         }
       ],
       "appPermissions": {},
@@ -27,10 +27,10 @@
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Sign.png?raw=true",
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Store.png?raw=true"
       ],
-      "version": "2.9.0",
-      "versionDate": "2026-07-05T02:11:53Z",
+      "version": "2.10.1",
+      "versionDate": "2026-12-09T05:49:34Z",
       "size": 12598584,
-      "downloadURL": "https://github.com/claration/Feather/releases/download/v2.9.0/Feather.ipa"
+      "downloadURL": "https://github.com/claration/feather/releases/download/v2.10.1/Feather.ipa"
     }
   ],
   "news": [
