@@ -40,25 +40,25 @@ extension SettingsViewController {
 		
 		switch (indexPath.section, indexPath.row) {
 		case (0, 0):
-			content.image = SectionIcon(symbolName: "textformat", color: .systemBlue).image()
+			content.image = LocalIconCache(symbolName: "textformat", color: .systemBlue).image()
 			content.text = "Appearance"
 		case (0, 1):
-			content.image = SectionIcon(symbolName: "app.gift.fill", color: .systemBlue).image()
+			content.image = LocalIconCache(symbolName: "app.gift.fill", color: .systemBlue).image()
 			content.text = "App Icon"
 		case (0, 2):
-			content.image = SectionIcon(symbolName: "gearshape.2.fill", color: .systemGray).image()
+			content.image = LocalIconCache(symbolName: "gearshape.2.fill", color: .systemGray).image()
 			content.text = "Advanced"
 		case (1, 0):
-			content.image = SectionIcon(symbolName: "checkmark.seal.fill", color: .systemGreen).image()
+			content.image = LocalIconCache(symbolName: "checkmark.seal.fill", color: .systemGreen).image()
 			content.text = "Certificates"
 		case (1, 1):
-			content.image = SectionIcon(symbolName: "pencil.line", color: .systemBlue).image()
+			content.image = LocalIconCache(symbolName: "pencil.line", color: .systemBlue).image()
 			content.text = "Signing"
 		case (1, 2):
-			content.image = SectionIcon(symbolName: "arrow.down.app", color: .systemIndigo).image()
+			content.image = LocalIconCache(symbolName: "arrow.down.app", color: .systemIndigo).image()
 			content.text = "Installation"
 		case (2, 0):
-			content.image = SectionIcon(symbolName: "questionmark.app.fill", color: .systemGray).image()
+			content.image = LocalIconCache(symbolName: "questionmark.app.fill", color: .systemGray).image()
 			content.text = "About"
 		default: break
 		}

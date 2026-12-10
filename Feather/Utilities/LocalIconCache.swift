@@ -30,7 +30,7 @@ private final class IconCacheBox: @unchecked Sendable {
 	}
 }
 
-internal struct SectionIcon {
+internal struct LocalIconCache {
 	private static let cacheBox = IconCacheBox(countLimit: 256)
 	
 	private let symbolName: String
@@ -91,7 +91,7 @@ internal struct SectionIcon {
 		let scale = UIScreen.main.scale
 		let cacheKey = "symbol|\(symbolName)|\(color.description)|\(Int(size.width))x\(Int(size.height))|s:\(symbolScale)|scale:\(scale)"
 		
-		if let cached = SectionIcon.cacheBox.image(forKey: cacheKey) {
+		if let cached = LocalIconCache.cacheBox.image(forKey: cacheKey) {
 			return cached
 		}
 		
@@ -159,7 +159,7 @@ internal struct SectionIcon {
 			configuredSymbol.draw(in: drawRect)
 		}
 		
-		SectionIcon.cacheBox.setImage(image, forKey: cacheKey)
+		LocalIconCache.cacheBox.setImage(image, forKey: cacheKey)
 		return image
 	}
 }

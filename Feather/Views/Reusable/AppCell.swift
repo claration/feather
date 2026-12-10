@@ -228,7 +228,7 @@ internal final class AppCell: UICollectionViewCell {
 				return 
 			}
 
-			let extractedImage = await SectionIcon.image(from: fileURL, uuid: uuid)
+			let extractedImage = await LocalIconCache.image(from: fileURL, uuid: uuid)
 
 			guard !Task.isCancelled else { 
 				return
