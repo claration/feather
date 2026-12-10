@@ -63,16 +63,13 @@ static CGColorRef FRCreateCGColorFromArchive(void) {
 	descriptor.scale = UIScreen.mainScreen.scale;
 	descriptor.variantOptions = 0;
 	
-	// Set custom Tint Color from NSUserDefaults archived UIColor data
 	CGColorRef customCGColor = FRCreateCGColorFromArchive();
 	descriptor.tintColor = [[PrivClass(IFColor) alloc] initWithCGColor:customCGColor];
 	
-	// Read NSUserDefaults Configuration
 	NSInteger style = [NSUserDefaults.standardUserDefaults integerForKey:@"Feather.userInterfaceStyle"];
 	NSInteger variant = [NSUserDefaults.standardUserDefaults integerForKey:@"Feather.shouldTintIcons"];
 	NSInteger lightDark = [NSUserDefaults.standardUserDefaults integerForKey:@"Feather.shouldChangeIconsBasedOffStyle"];
 	
-	// Resolve "system / unspecified" dynamically
 	if (style == UIUserInterfaceStyleUnspecified) {
 		style = UIScreen.mainScreen.traitCollection.userInterfaceStyle;
 	}

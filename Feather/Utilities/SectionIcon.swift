@@ -6,9 +6,32 @@
 //
 
 import UIKit
+import CsignKit
+
+private final class IconCacheBox: @unchecked Sendable {
+	private let cache: NSCache<NSString, UIImage>
+	
+	internal init(countLimit: Int = 256) {
+		let cache = NSCache<NSString, UIImage>()
+		cache.countLimit = countLimit
+		self.cache = cache
+	}
+	
+	internal func image(forKey key: String) -> UIImage? {
+		cache.object(forKey: key as NSString)
+	}
+	
+	internal func setImage(_ image: UIImage, forKey key: String) {
+		cache.setObject(image, forKey: key as NSString)
+	}
+	
+	internal func removeAll() {
+		cache.removeAllObjects()
+	}
+}
 
 internal struct SectionIcon {
-	nonisolated(unsafe) private static var cache = [String: UIImage]()
+	private static let cacheBox = IconCacheBox(countLimit: 256)
 	
 	private let symbolName: String
 	private let color: UIColor
@@ -18,21 +41,65 @@ internal struct SectionIcon {
 		self.color = color
 	}
 	
-	internal func image(
-		size: CGSize = CGSize(width: 30, height: 30),
-		symbolScale: CGFloat = 0.80
-	) -> UIImage? {
+	internal static func clearCache() {
+		cacheBox.removeAll()
+	}
+	
+	private static func ipaCacheKey(
+		for uuid: UUID,
+		fileURL: URL,
+		scale: CGFloat
+	) -> String {
+		let values = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+		let modTime = values?.contentModificationDate?.timeIntervalSince1970 ?? 0
+		let size = values?.fileSize ?? 0
+		return "ipa|\(uuid.uuidString)|mod:\(modTime)|size:\(size)|scale:\(scale)"
+	}
+	
+	@MainActor internal static func image(
+		from fileURL: URL, 
+		uuid: UUID
+	) async -> UIImage? {
+		let scale = UIScreen.main.scale
+		let key = ipaCacheKey(for: uuid, fileURL: fileURL, scale: scale)
 		
-		let cacheKey = "\(symbolName)-\(color.description)-\(size)"
-		
-		if let cached = SectionIcon.cache[cacheKey] {
+		if let cached = cacheBox.image(forKey: key) {
 			return cached
 		}
 		
-		let renderer = UIGraphicsImageRenderer(size: size)
+		let path = fileURL.path
+		let extractedImage: UIImage? = await Task.detached(priority: .userInitiated) {
+			var ipa = csign.Package.open(std.string(path))
+			guard ipa.ok() else { return nil }
+			let ipaInfo = csign.readAppInfo(&ipa.value)
+			guard ipaInfo.ok() else { return nil }
+			let bytes = Array(ipaInfo.value.icon)
+			return UIImage(data: Data(bytes))
+		}.value
+		
+		if let extractedImage {
+			cacheBox.setImage(extractedImage, forKey: key)
+		}
+		
+		return extractedImage
+	}
+	
+	@MainActor internal func image(
+		size: CGSize = CGSize(width: 30, height: 30),
+		symbolScale: CGFloat = 0.80
+	) -> UIImage? {
+		let scale = UIScreen.main.scale
+		let cacheKey = "symbol|\(symbolName)|\(color.description)|\(Int(size.width))x\(Int(size.height))|s:\(symbolScale)|scale:\(scale)"
+		
+		if let cached = SectionIcon.cacheBox.image(forKey: cacheKey) {
+			return cached
+		}
+		
+		let format = UIGraphicsImageRendererFormat()
+		format.scale = scale
+		let renderer = UIGraphicsImageRenderer(size: size, format: format)
 		
 		let image = renderer.image { context in
-			
 			let rect = CGRect(origin: .zero, size: size)
 			
 			var multiplier: CGFloat = 0.2337
@@ -40,20 +107,13 @@ internal struct SectionIcon {
 				multiplier = 0.2677
 			}
 			
-			let radius =
-			min(size.width, size.height) * multiplier
-			
-			let path = UIBezierPath(
-				roundedRect: rect,
-				cornerRadius: radius
-			)
+			let radius = min(size.width, size.height) * multiplier
+			let path = UIBezierPath(roundedRect: rect, cornerRadius: radius)
 			
 			context.cgContext.saveGState()
 			path.addClip()
 			
-			let colors = color.appStoreGradientColors()
-				.map(\.cgColor) as CFArray
-			
+			let colors = color.appStoreGradientColors().map(\.cgColor) as CFArray
 			if let gradient = CGGradient(
 				colorsSpace: CGColorSpaceCreateDeviceRGB(),
 				colors: colors,
@@ -69,10 +129,7 @@ internal struct SectionIcon {
 			
 			context.cgContext.restoreGState()
 			
-			UIColor.label
-				.withAlphaComponent(0.14)
-				.setStroke()
-			
+			UIColor.label.withAlphaComponent(0.14).setStroke()
 			path.lineWidth = 1.0
 			path.stroke()
 			
@@ -80,19 +137,12 @@ internal struct SectionIcon {
 				return
 			}
 			
-			let config = UIImage.SymbolConfiguration(
-				hierarchicalColor: .white
-			)
+			let config = UIImage.SymbolConfiguration(hierarchicalColor: .white)
+			let configuredSymbol = symbol.applyingSymbolConfiguration(config) ?? symbol
 			
-			let configuredSymbol =
-			symbol.applyingSymbolConfiguration(config) ?? symbol
-			
-			let maxDim =
-			min(size.width, size.height) * symbolScale
-			
-			let aspect =
-			configuredSymbol.size.width /
-			configuredSymbol.size.height
+			let maxDim = min(size.width, size.height) * symbolScale
+			let symbolSize = configuredSymbol.size
+			let aspect = symbolSize.height > 0 ? (symbolSize.width / symbolSize.height) : 1.0
 			
 			let drawSize = CGSize(
 				width: maxDim * (aspect > 1 ? 1 : aspect),
@@ -109,10 +159,7 @@ internal struct SectionIcon {
 			configuredSymbol.draw(in: drawRect)
 		}
 		
-		SectionIcon.cache[cacheKey] = image
-		
-		
-		
+		SectionIcon.cacheBox.setImage(image, forKey: cacheKey)
 		return image
 	}
 }

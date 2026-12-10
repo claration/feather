@@ -217,22 +217,23 @@ internal final class AppCell: UICollectionViewCell {
 		subtitleLabel.numberOfLines = 1
 		downloadButton.isHidden = true
 		iconImageView.image = nil
-		
+
 		iconLoadTask?.cancel()
-		iconLoadTask = Task { [weak self] in
-			guard let fileURL = Storage.shared.getAppDirectory(for: app) else { return }
+		iconLoadTask = Task { @MainActor [weak self] in
+			guard 
+				let self,
+				let fileURL = Storage.shared.getAppDirectory(for: app),
+				let uuidString = app.uuid, let uuid = UUID(uuidString: uuidString) 
+			else { 
+				return 
+			}
+
+			let extractedImage = await SectionIcon.image(from: fileURL, uuid: uuid)
+
+			guard !Task.isCancelled else { 
+				return
+			}
 			
-			// we need caching, asap
-			let extractedImage: UIImage? = await Task.detached(priority: .userInitiated) {
-				var ipa = csign.Package.open(std.string(fileURL.relativePath))
-				guard ipa.ok() else { return nil }
-				let ipaInfo = csign.readAppInfo(&ipa.value)
-				guard ipaInfo.ok() else { return nil }
-				let bytes = Array(ipaInfo.value.icon)
-				return UIImage(data: Data(bytes))
-			}.value
-			
-			guard let self, !Task.isCancelled else { return }
 			self.iconImageView.image = extractedImage
 		}
 	}
