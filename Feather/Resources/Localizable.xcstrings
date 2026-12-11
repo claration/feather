@@ -119,6 +119,18 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 個のアプリ"
+                }
+              }
+            }
+          }
+        },
         "ko" : {
           "variations" : {
             "plural" : {
@@ -370,6 +382,18 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 日"
+                }
+              }
+            }
+          }
+        },
         "ko" : {
           "variations" : {
             "plural" : {
@@ -544,6 +568,12 @@
             "value" : "%lld dylibs di sistema richiesti non mostrati."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "必要なシステム dylib %lld 件は表示されません。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -674,6 +704,12 @@
                 }
               }
             }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件のソース"
           }
         },
         "ko" : {
@@ -831,6 +867,12 @@
             "value" : "💜 Questo non era stato possibile creare senza i miei sostenitori!"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💜 スポンサーの皆さまのおかげで実現できました！"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -914,6 +956,12 @@
             "value" : "Informazioni"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリについて"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -984,6 +1032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Informazioni su %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ について"
           }
         },
         "ko" : {
@@ -1075,6 +1129,12 @@
             "value" : "Aggiungi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1132,6 +1192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add and manage certificates used for signing applications."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの署名に使う証明書を追加・管理します。"
           }
         },
         "ko" : {
@@ -1217,6 +1283,12 @@
             "value" : "Aggiungi Fonte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソースを追加"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1286,6 +1358,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiunge la descrizione tradotta dell'app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリのローカライズされた説明を追加します。"
           }
         },
         "ko" : {
@@ -1383,6 +1461,12 @@
             "value" : "Avanzate"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細設定"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1440,6 +1524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Advanced Installation Method"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高度なインストール方法"
           }
         },
         "ko" : {
@@ -1525,6 +1615,12 @@
             "value" : "Tutte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1606,6 +1702,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tutti i file dell'app sono contenute nella cartella dei documenti, ecco alcuni link di quelle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリのファイルはすべてドキュメントフォルダに含まれています。クイックリンクはこちらです。"
           }
         },
         "ko" : {
@@ -1692,6 +1794,12 @@
             "value" : "Tutte le fonti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのリポジトリ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1773,6 +1881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Icone alternative"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代替アイコン"
           }
         },
         "ko" : {
@@ -1859,6 +1973,12 @@
             "value" : "Una fantastica applicazione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素晴らしいアプリ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1942,6 +2062,12 @@
             "value" : "Funzioni dell'app"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの機能"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1999,6 +2125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Icon"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリアイコン"
           }
         },
         "ko" : {
@@ -2096,6 +2228,12 @@
             "value" : "Aspetto"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外観"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2179,6 +2317,12 @@
             "value" : "Nome AppID"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App ID名"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2260,6 +2404,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archiviazione & Compressione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブと圧縮"
           }
         },
         "ko" : {
@@ -2358,6 +2508,12 @@
             "value" : "Password errata"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードが正しくありません"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2427,6 +2583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Migliore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベスト"
           }
         },
         "ko" : {
@@ -2524,6 +2686,12 @@
             "value" : "Grande descrizione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長い説明"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2607,6 +2775,12 @@
             "value" : "Pacchetto"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バンドル"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2676,6 +2850,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Di default, i titoli tradotti delle app non cambieranno, ma questa opzione lo sostituisce."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトではアプリのローカライズされたタイトルは変更されませんが、このオプションで上書きします。"
           }
         },
         "ko" : {
@@ -2773,6 +2953,12 @@
             "value" : "Cancella"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2830,6 +3016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Category"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリ"
           }
         },
         "ko" : {
@@ -2913,6 +3105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Certificato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "証明書"
           }
         },
         "ko" : {
@@ -3011,6 +3209,12 @@
             "value" : "Certificati"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "証明書"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3068,6 +3272,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Certificates updated successfully."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "証明書を正常に更新しました。"
           }
         },
         "ko" : {
@@ -3153,6 +3363,12 @@
             "value" : "Cambia"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3206,6 +3422,12 @@
             "value" : "Change Nickname"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ニックネームを変更"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3253,6 +3475,12 @@
             "value" : "Check for Updates"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートを確認"
+          }
+        },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3298,6 +3526,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controlla la revocazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り消し状態を確認"
           }
         },
         "ko" : {
@@ -3384,6 +3618,12 @@
             "value" : "Scegli da File"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルから選択"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3466,6 +3706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scegli da Foto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真から選択"
           }
         },
         "ko" : {
@@ -3551,6 +3797,12 @@
             "value" : "Chiudi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3620,6 +3872,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
           }
         },
         "ko" : {
@@ -3706,6 +3964,12 @@
             "value" : "Livello di compressione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圧縮レベル"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3775,6 +4039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura il modo dell'installazione delle app, il livello della compressione delle zip, e modifiche personalizzate delle app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリのインストール方法、ZIP圧縮レベル、アプリへのカスタム変更を設定します。"
           }
         },
         "ko" : {
@@ -3872,6 +4142,12 @@
             "value" : "Copia"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピー"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3941,6 +4217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copia URL di download"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードURLをコピー"
           }
         },
         "ko" : {
@@ -4038,6 +4320,12 @@
             "value" : "Crediti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クレジット"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4095,6 +4383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Custom Theme Color"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタムテーマカラー"
           }
         },
         "ko" : {
@@ -4180,6 +4474,12 @@
             "value" : "Personalizzazione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタマイズ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4243,6 +4543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dark"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダーク"
           }
         },
         "ko" : {
@@ -4326,6 +4632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付"
           }
         },
         "ko" : {
@@ -4423,6 +4735,12 @@
             "value" : "Data di aggiunta"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加日"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4518,6 +4836,12 @@
             "value" : "Predefinito"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルト"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4587,6 +4911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspetto predefinito dell'app, include solamente i sottotitoli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリのデフォルトスタイルです。サブタイトルのみを含みます。"
           }
         },
         "ko" : {
@@ -4684,6 +5014,12 @@
             "value" : "Elimina"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4755,6 +5091,12 @@
             "value" : "Elimina dopo la firma"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "署名後に削除"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4812,6 +5154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Description"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "説明"
           }
         },
         "ko" : {
@@ -4873,6 +5221,12 @@
             "value" : "Developer"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デベロッパ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4924,6 +5278,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disable Liquid Glass"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquid Glassを無効化"
           }
         },
         "lt" : {
@@ -4995,6 +5355,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
           }
         },
         "ko" : {
@@ -5080,6 +5446,12 @@
             "value" : "Nome visualizzato"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示名"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5133,6 +5505,12 @@
             "value" : "Do you want to download and install this file?"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルをダウンロードしてインストールしますか？"
+          }
+        },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5166,6 +5544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuoi esportare il tuo certificato in un'app esterna? Quell'app potrà firmare app usando il tuo certificato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "証明書を外部アプリにエクスポートしますか？そのアプリはあなたの証明書を使ってアプリに署名できるようになります。"
           }
         },
         "ko" : {
@@ -5261,6 +5645,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dona"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寄付"
           }
         },
         "ko" : {
@@ -5359,6 +5749,12 @@
             "value" : "Donazioni"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寄付"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5437,6 +5833,12 @@
             "value" : "Scarica StosVPN"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "StosVPNをダウンロード"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5488,6 +5890,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Download Update"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートをダウンロード"
           }
         },
         "lt" : {
@@ -5555,6 +5963,12 @@
             "value" : "Dylibs"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dylib"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5612,6 +6026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dynamic Icons"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイナミックアイコン"
           }
         },
         "ko" : {
@@ -5683,6 +6103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abilita Liquid Glass"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquid Glassを有効化"
           }
         },
         "ko" : {
@@ -5768,6 +6194,12 @@
             "value" : "Abilitando una qualsiasi protezione aggiunge del testo casuale nell'identificativo del pacchetto dell'app che vuoi firmare, questo per fare in modo che il tuo ID Apple non viene segnalato da Apple. Tuttavia, quando usi un servizio di signing puoi ignorare questo."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護を有効にすると、署名するアプリのバンドルIDの末尾にランダムな文字列が追加されます。これは、あなたのApple IDがAppleにフラグを立てられるのを防ぐためです。ただし、署名サービスを利用している場合は無視してかまいません。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5838,6 +6270,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ti sta piacendo %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を楽しんでいますか？"
           }
         },
         "ko" : {
@@ -5921,6 +6359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inserisci un URL per iniziare la verifica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検証を始めるにはURLを入力してください。"
           }
         },
         "ko" : {
@@ -6018,6 +6462,12 @@
             "value" : "Inserisci password"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを入力"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6087,6 +6537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inserisci URL della Fonte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソースURLを入力"
           }
         },
         "ko" : {
@@ -6184,6 +6640,12 @@
             "value" : "Inserisci la password associata alla chiave privata. Lascia vuoto se la password non è richiesta."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵に関連付けられたパスワードを入力してください。パスワードが不要な場合は空欄のままにしてください。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6267,6 +6729,12 @@
             "value" : "Diritti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンタイトルメント"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6336,6 +6804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Errore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エラー"
           }
         },
         "ko" : {
@@ -6421,6 +6895,12 @@
             "value" : "Eseguibile"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実行ファイル"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6504,6 +6984,12 @@
             "value" : "Dylibs esistenti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "既存のDylib"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6573,6 +7059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esperimenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実験的な機能"
           }
         },
         "ko" : {
@@ -6664,6 +7156,12 @@
             "value" : "Scaduto"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限切れ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6745,6 +7243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scade"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効期限"
           }
         },
         "ko" : {
@@ -6831,6 +7335,12 @@
             "value" : "Esporta"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エクスポート"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6894,6 +7404,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esporta certificato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "証明書をエクスポート"
           }
         },
         "ko" : {
@@ -6979,6 +7495,12 @@
             "value" : "Download fallito, controlla la tua connessione e riprova."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードに失敗しました。インターネット接続を確認してもう一度お試しください。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7048,6 +7570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Consigliato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おすすめ"
           }
         },
         "ko" : {
@@ -7131,6 +7659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Funzioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機能"
           }
         },
         "ko" : {
@@ -7217,6 +7751,12 @@
             "value" : "Condivisione file"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル共有"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7298,6 +7838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Files"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル"
           }
         },
         "ko" : {
@@ -7383,6 +7929,12 @@
             "value" : "Filtra come"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絞り込み"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7464,6 +8016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forza la traduzione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強制的にローカライズ"
           }
         },
         "ko" : {
@@ -7549,6 +8107,12 @@
             "value" : "Frameworks"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フレームワーク"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7630,6 +8194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frameworks & Plugins"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フレームワークとプラグイン"
           }
         },
         "ko" : {
@@ -7715,6 +8285,12 @@
             "value" : "Tutto in locale"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全ローカル"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7784,6 +8360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modalità gioco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームモード"
           }
         },
         "ko" : {
@@ -7875,6 +8457,12 @@
             "value" : "Generale"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7932,6 +8520,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Get"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入手"
           }
         },
         "ko" : {
@@ -8015,6 +8609,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ottieni l'accesso al nostro server Discord segreto donando, dove parliamo di nuove funzionalità, beta e nuovi modi per rendere la tua esperienza migliore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寄付すると秘密のDiscordへのアクセスが得られます。将来のアップデートやベータ版、体験をより良くする方法について話し合っています。"
           }
         },
         "ko" : {
@@ -8101,6 +8701,12 @@
             "value" : "Ottieni informazioni"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情報を見る"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8170,6 +8776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inizia aggiungendo la tua prima fonte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のリポジトリを追加して始めましょう。"
           }
         },
         "ko" : {
@@ -8243,6 +8855,12 @@
             "value" : "Inizia importando il tuo primo file IPA."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のIPAファイルをインポートして始めましょう。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8312,6 +8930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importa il tuo primo certificato per iniziare a firmare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の証明書をインポートして署名を始めましょう。"
           }
         },
         "ko" : {
@@ -8409,6 +9033,12 @@
             "value" : "Repository GitHub"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHubリポジトリ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8478,6 +9108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vai nel nostro GitHub e dacci una stella!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHubに行ってスターを付けてください！"
           }
         },
         "ko" : {
@@ -8563,6 +9199,12 @@
             "value" : "Battito"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハートビート"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8646,6 +9288,12 @@
             "value" : "Aiuto"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルプ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8727,6 +9375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nascosto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示"
           }
         },
         "ko" : {
@@ -8824,6 +9478,12 @@
             "value" : "Identificativo"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "識別子"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8905,6 +9565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prefisso dell'identificativo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "識別子のプレフィックス"
           }
         },
         "ko" : {
@@ -8990,6 +9656,12 @@
             "value" : "Identificativi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "識別子"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9055,6 +9727,12 @@
             "value" : "idevice"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "idevice"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9112,6 +9790,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This installation method is intended for advanced users only!\n\nIt requires a VPN and a pairing file from a PC.\n\nIts recommended you go back to the server installation method."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このインストール方法は上級者向けです！\n\nVPNとPCで作成したペアリングファイルが必要です。\n\nサーバーを使ったインストール方法に戻ることをおすすめします。"
           }
         },
         "ko" : {
@@ -9183,6 +9867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se riscontri qualche problema con l'app per favore segnalalo sulla repository di GitHub. Quando invii il problema, assicurati di inviare informazioni dettagliate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ内で問題が発生した場合は、GitHubリポジトリから報告してください。Issueを提出する際は、詳しい情報を記載してください。"
           }
         },
         "ko" : {
@@ -9281,6 +9971,12 @@
             "value" : "Importa"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インポート"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9362,6 +10058,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importa file certificato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "証明書ファイルをインポート"
           }
         },
         "ko" : {
@@ -9448,6 +10150,12 @@
             "value" : "Importa da File"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルからインポート"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9530,6 +10238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importa da URL"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URLからインポート"
           }
         },
         "ko" : {
@@ -9615,6 +10329,12 @@
             "value" : "Importa file di abbinamento"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリングファイルをインポート"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9696,6 +10416,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importa file mobileprovision"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロビジョニングファイルをインポート"
           }
         },
         "ko" : {
@@ -9781,6 +10507,12 @@
             "value" : "Importato"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インポート済み"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9864,6 +10596,12 @@
             "value" : "Informazioni"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情報"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9923,6 +10661,12 @@
             "value" : "Information"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情報"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9980,6 +10724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inject into Extensions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拡張機能に注入"
           }
         },
         "ko" : {
@@ -10051,6 +10801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cartella di iniezione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注入フォルダ"
           }
         },
         "ko" : {
@@ -10128,6 +10884,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Percorso di iniezione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注入パス"
           }
         },
         "ko" : {
@@ -10225,6 +10987,12 @@
             "value" : "Installa"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10290,6 +11058,12 @@
             "value" : "Install After Signing"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "署名後にインストール"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10343,6 +11117,12 @@
             "value" : "Install Current Version"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のバージョンをインストール"
+          }
+        },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10388,6 +11168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール"
           }
         },
         "ko" : {
@@ -10473,6 +11259,12 @@
             "value" : "Tipo di installazione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール方式"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10542,6 +11334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール中"
           }
         },
         "ko" : {
@@ -10625,6 +11423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schermo intero iPad"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad全画面"
           }
         },
         "ko" : {
@@ -10711,6 +11515,12 @@
             "value" : "Condivisione file su iTunes"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iTunesファイル共有"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10774,6 +11584,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Join Us on Discord"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discordに参加"
           }
         },
         "ko" : {
@@ -10847,6 +11663,12 @@
             "value" : "Ottieni informazioni su come configurare una fonte..."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リポジトリのセットアップ方法について詳しく見る…"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10898,6 +11720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Less"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少なく"
           }
         },
         "ko" : {
@@ -10984,6 +11812,12 @@
             "value" : "Libreria"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11067,6 +11901,12 @@
             "value" : "Aspetto delle celle della libreria"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリセルの外観"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11132,6 +11972,12 @@
             "value" : "Light"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライト"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11183,6 +12029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Merge Entitlements"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンタイトルメントをマージ"
           }
         },
         "lt" : {
@@ -11237,6 +12089,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Requisiti minimi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最小要件"
           }
         },
         "ko" : {
@@ -11322,6 +12180,12 @@
             "value" : "Altro"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11405,6 +12269,12 @@
             "value" : "Modifica"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11462,6 +12332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "さらに表示"
           }
         },
         "ko" : {
@@ -11559,6 +12435,12 @@
             "value" : "Nome"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11640,6 +12522,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規"
           }
         },
         "ko" : {
@@ -11737,6 +12625,12 @@
             "value" : "Nuovo certificato"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい証明書"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11821,6 +12715,12 @@
             "value" : "Nickname (opzionale)"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ニックネーム（任意）"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11890,6 +12790,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessun'app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリがありません"
           }
         },
         "ko" : {
@@ -11975,6 +12881,12 @@
             "value" : "Nessun certificato"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "証明書がありません"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12046,6 +12958,12 @@
             "value" : "Nessun certificato"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "証明書がありません"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12103,6 +13021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Entitlements listed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンタイトルメントがありません。"
           }
         },
         "ko" : {
@@ -12182,6 +13106,12 @@
             "value" : "Nessun file scelto."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルが選択されていません。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12253,6 +13183,12 @@
             "value" : "Nessun Framework o PlugIn trovato."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フレームワークやプラグインが見つかりません。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12322,6 +13258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessun'icona trovata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイコンが見つかりません。"
           }
         },
         "ko" : {
@@ -12407,6 +13349,12 @@
             "value" : "File di abbinamento non trovato, per favore importalo."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリングファイルが見つかりません。インポートしてください。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12464,6 +13412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Privacy Permissions listed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシー権限がありません。"
           }
         },
         "ko" : {
@@ -12537,6 +13491,12 @@
             "value" : "Nessuna fonte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リポジトリがありません"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12594,6 +13554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No sources to copy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーするソースがありません"
           }
         },
         "ko" : {
@@ -12665,6 +13631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
           }
         },
         "ko" : {
@@ -12762,6 +13734,12 @@
             "value" : "OK"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12843,6 +13821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa solo l'indirizzo localhost"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "localhostアドレスのみを使用"
           }
         },
         "ko" : {
@@ -12928,6 +13912,12 @@
             "value" : "Apri"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開く"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12997,6 +13987,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri un [problema](https://github.com/khcrysalis/Feather/issues) su GitHub se vuoi che la tua fonte sia consigliata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソースをおすすめに掲載したい場合は、GitHubで[issue](https://github.com/khcrysalis/Feather/issues)を開いてください。"
           }
         },
         "ko" : {
@@ -13082,6 +14078,12 @@
             "value" : "Apri archivio"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブを開く"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13165,6 +14167,12 @@
             "value" : "Apri certificati"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "証明書を開く"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13246,6 +14254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri documenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドキュメントを開く"
           }
         },
         "ko" : {
@@ -13343,6 +14357,12 @@
             "value" : "Apri in File"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルで開く"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13412,6 +14432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impacchettamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッケージング"
           }
         },
         "ko" : {
@@ -13495,6 +14521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guida file di abbinamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリングファイルのガイド"
           }
         },
         "ko" : {
@@ -13592,6 +14624,12 @@
             "value" : "Password"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワード"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13649,6 +14687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permissions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "権限"
           }
         },
         "ko" : {
@@ -13732,6 +14776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piattaforma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プラットフォーム"
           }
         },
         "ko" : {
@@ -13830,6 +14880,12 @@
             "value" : "Per favore controlla la password e riprova."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを確認してもう一度お試しください。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13913,6 +14969,12 @@
             "value" : "Per favore vai in impostazioni e importa un certificato prima"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定に移動して有効な証明書をインポートしてください"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13982,6 +15044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Post-Firma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "署名後の処理"
           }
         },
         "ko" : {
@@ -14067,6 +15135,12 @@
             "value" : "Protezione PPQ"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PPQ保護"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14124,6 +15198,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PPQCheck"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PPQチェック"
           }
         },
         "ko" : {
@@ -14210,6 +15290,12 @@
             "value" : "Versioni precedenti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前のバージョン"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14273,6 +15359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro Motion"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ProMotion"
           }
         },
         "ko" : {
@@ -14344,6 +15436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procedi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続行"
           }
         },
         "ko" : {
@@ -14436,6 +15534,12 @@
             "value" : "Proprietà"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロパティ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14517,6 +15621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protezione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護"
           }
         },
         "ko" : {
@@ -14602,6 +15712,12 @@
             "value" : "Provisioning effettuato su tutti i dispositivi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのデバイスをプロビジョニング"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14683,6 +15799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dispositivi di cui è stato effettuato il provisioning"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロビジョニング済みデバイス"
           }
         },
         "ko" : {
@@ -14768,6 +15890,12 @@
             "value" : "Ri-firma"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再署名"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14837,6 +15965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pronto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備完了"
           }
         },
         "ko" : {
@@ -14922,6 +16056,12 @@
             "value" : "Rimozione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15003,6 +16143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rimuovi avvisi fastidiose come questa dopo aver ottenuto l'accesso alla beta!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベータアクセスを取得して、このような煩わしいアラートを削除しましょう！"
           }
         },
         "ko" : {
@@ -15088,6 +16234,12 @@
             "value" : "Rimuovi Provisioning"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロビジョニングを削除"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15169,6 +16321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rimuovi questo avviso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアラートを削除"
           }
         },
         "ko" : {
@@ -15254,6 +16412,12 @@
             "value" : "Rimuovi schema URL"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URLスキームを削除"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15337,6 +16501,12 @@
             "value" : "Rimuovi segnaposto dell'orologio"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watchプレースホルダを削除"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15400,6 +16570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rimuovere il file di provisioning escluderà il file .mobileprovision dall’essere incorporato nell’app durante la firma, aiutando così a evitare qualsiasi rilevamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロビジョニングファイルを削除すると、署名時にmobileprovisionファイルがアプリに埋め込まれなくなります。これにより検出を防ぐのに役立ちます。"
           }
         },
         "ko" : {
@@ -15471,6 +16647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sostituisci Substrate con ElleKit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SubstrateをElleKitに置き換える"
           }
         },
         "ko" : {
@@ -15556,6 +16738,12 @@
             "value" : "Sostituzione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "置き換え"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15639,6 +16827,12 @@
             "value" : "Fonti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リポジトリ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15708,6 +16902,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fonte già aggiunto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リポジトリは既に追加されています。"
           }
         },
         "ko" : {
@@ -15805,6 +17005,12 @@
             "value" : "Ripristina"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リセット"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15874,6 +17080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ripristina Tutto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてリセット"
           }
         },
         "ko" : {
@@ -15947,6 +17159,12 @@
             "value" : "Ripristina Certificati"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "証明書をリセット"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16016,6 +17234,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ripristina App Importate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インポートしたアプリをリセット"
           }
         },
         "ko" : {
@@ -16089,6 +17313,12 @@
             "value" : "Reimposta Cache di rete"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワークキャッシュをリセット"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16158,6 +17388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ripristina Impostazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定をリセット"
           }
         },
         "ko" : {
@@ -16231,6 +17467,12 @@
             "value" : "Reimposta App firmate"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "署名済みアプリをリセット"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16300,6 +17542,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ripristina Fonti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソースをリセット"
           }
         },
         "ko" : {
@@ -16373,6 +17621,12 @@
             "value" : "Ripristina le fonti dell'applicazione, certificati, applicazioni e contenuti generali."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリのソース、証明書、アプリ、および一般コンテンツをリセットします。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16442,6 +17696,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ripristina Cache di lavoro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作業キャッシュをリセット"
           }
         },
         "ko" : {
@@ -16527,6 +17787,12 @@
             "value" : "Riavvia battito"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハートビートを再起動"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16610,6 +17876,12 @@
             "value" : "Riavvio richiesto"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再起動が必要です"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16667,6 +17939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revoked"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り消し済み"
           }
         },
         "ko" : {
@@ -16758,6 +18036,12 @@
             "value" : "Salva"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16815,6 +18099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Screenshots"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショット"
           }
         },
         "ko" : {
@@ -16901,6 +18191,12 @@
             "value" : "Mostra tutte le app dalle tue fonti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソースにあるすべてのアプリを表示"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16982,6 +18278,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sembra che tu abbia messo le mani sul tuo file di abbinamento!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリングファイルを入手できたようですね！"
           }
         },
         "ko" : {
@@ -17068,6 +18370,12 @@
             "value" : "Seleziona icona alternativa"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代替アイコンを選択"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17150,6 +18458,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seleziona file dei diritti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンタイトルメントファイルを選択"
           }
         },
         "ko" : {
@@ -17235,6 +18549,12 @@
             "value" : "Semi Locale"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セミローカル"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17304,6 +18624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invio del manifest"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マニフェストを送信中"
           }
         },
         "ko" : {
@@ -17377,6 +18703,12 @@
             "value" : "Invio del payload"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペイロードを送信中"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17448,6 +18780,12 @@
             "value" : "Server"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバー"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17517,6 +18855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Server (Consigliato):Utilizza un server ospitato localmente e itms-services:// per installare le applicazioni.iDevice (Avanzato):Utilizza una VPN e un file di abbinamento. Scrive tramite AFC e richiama manualmente installd, monitorando l’avanzamento dell’installazione tramite una callback.Vantaggi:È molto affidabile, non richiede certificati SSL né un server ospitato esternamente. Funziona in modo simile a un computer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバー（推奨）：\nローカルでホストされたサーバーと itms-services:// を使ってアプリをインストールします。\n\nIDevice（上級者向け）：\nVPNとペアリングファイルを使います。AFCに書き込み、installdを手動で呼び出し、コールバックを使ってインストールの進行状況を監視します\n利点：非常に信頼性が高く、SSL証明書や外部でホストされたサーバーを必要としません。むしろ、コンピュータと同様に動作します。"
           }
         },
         "ko" : {
@@ -17602,6 +18946,12 @@
             "value" : "Server & SSL"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーとSSL"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17671,6 +19021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tipo server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーの種類"
           }
         },
         "ko" : {
@@ -17769,6 +19125,12 @@
             "value" : "Impostazioni"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17851,6 +19213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra foglio di condivisione quando Esporti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エクスポート時にシートを表示"
           }
         },
         "ko" : {
@@ -17936,6 +19304,12 @@
             "value" : "Mostra il tuo supporto"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "応援する"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18017,6 +19391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra il tuo supporto donando! Se non puoi donare, può funzionare anche condividerlo con il mondo!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寄付して応援してください！寄付できない場合は、広めていただくだけでも助かります！"
           }
         },
         "ko" : {
@@ -18102,6 +19482,12 @@
             "value" : "Firma"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "署名"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18183,6 +19569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Firmato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "署名済み"
           }
         },
         "ko" : {
@@ -18274,6 +19666,12 @@
             "value" : "Firmando"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "署名"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18357,6 +19755,12 @@
             "value" : "Opzioni della firma"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "署名オプション"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18428,6 +19832,12 @@
             "value" : "Tipo di firma"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "署名方式"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18487,6 +19897,12 @@
             "value" : "Size"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイズ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18544,6 +19960,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Source"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソース"
           }
         },
         "ko" : {
@@ -18627,6 +20049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL Fonte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソースURL"
           }
         },
         "ko" : {
@@ -18725,6 +20153,12 @@
             "value" : "Fonti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソース"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18782,6 +20216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sources copied to clipboard"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソースをクリップボードにコピーしました"
           }
         },
         "ko" : {
@@ -18853,6 +20293,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Velocità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "速度"
           }
         },
         "ko" : {
@@ -18950,6 +20396,12 @@
             "value" : "Sostenitori"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スポンサー"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19033,6 +20485,12 @@
             "value" : "Certificati SSL"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSL証明書"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19114,6 +20572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標準"
           }
         },
         "ko" : {
@@ -19205,6 +20669,12 @@
             "value" : "Inizia a firmare"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "署名を開始"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19288,6 +20758,12 @@
             "value" : "Aspetto della cella di memorizzazione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ストアセルの外観"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19369,6 +20845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stringa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字列"
           }
         },
         "ko" : {
@@ -19466,6 +20948,12 @@
             "value" : "Invia feedback"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィードバックを送信"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19549,6 +21037,12 @@
             "value" : "Suporta l'importazione da KravaSign/MapleSign e ESign."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KravaSign/MapleSignおよびESignからのインポートに対応しています。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19606,6 +21100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch Back"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元に戻す"
           }
         },
         "ko" : {
@@ -19691,6 +21191,12 @@
             "value" : "Identificatori Team"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チーム識別子"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19772,6 +21278,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome Team"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チーム名"
           }
         },
         "ko" : {
@@ -19857,6 +21369,12 @@
             "value" : "Il battito è attivo in background; verrà riavviato quando l'app viene riaperta o forzata. Se lo stato qui sotto pulsa, significa che è funzionante."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハートビートはバックグラウンドで有効化されており、アプリを再度開いたとき、または求められたときに再起動します。下のステータスが脈動している場合は、正常な状態です。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19928,6 +21446,12 @@
             "value" : "L'unica fonte supportata sono fonti di AltStore."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応しているリポジトリはAltStoreリポジトリのみです。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19997,6 +21521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tema"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマ"
           }
         },
         "ko" : {
@@ -20082,6 +21612,12 @@
             "value" : "Questi cambiamenti richiedono un riavvio dell'app"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらの変更にはアプリの再起動が必要です"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20152,6 +21688,12 @@
             "value" : "Questa operazione non può essere annullata. Vuoi procedere?"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この操作は元に戻せません。続行しますか？"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20209,6 +21751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This allows you to set rules for automatically replacing the Bundle ID/Display Name when signing an app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの署名時にバンドルID／表示名を自動的に置き換えるルールを設定できます。"
           }
         },
         "ko" : {
@@ -20282,6 +21830,12 @@
             "value" : "Questo abilita il liquid glass per l'app, questo richiede un riavvio dell'app per dare effetto."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリでLiquid Glassを有効にします。この変更を反映するにはアプリの再起動が必要です。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20353,6 +21907,12 @@
             "value" : "Questa opzione forza la conversione delle app per provare a usare il nuovo redesign liquid glass introdotto con iOS 26, però non funziona su tutte le app per via dei framework diversi."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このオプションは、iOS 26で導入された新しいLiquid Glassデザインをアプリに強制的に適用しようとします。使用するフレームワークの違いにより、すべてのアプリで機能するとは限りません。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20406,6 +21966,12 @@
             "value" : "This option merges entitlements with the embedded entitlements from the app you're signing."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このオプションは、署名するアプリに埋め込まれたエンタイトルメントとエンタイトルメントをマージします。"
+          }
+        },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20445,6 +22011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo elimina l'applicazione importata dopo la firma, per salvare spazio usato inutilmente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不要な容量を使わないよう、署名後にインポートしたアプリを削除します。"
           }
         },
         "ko" : {
@@ -20504,6 +22076,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tinted Icons"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色付きアイコン"
           }
         },
         "ko" : {
@@ -20589,6 +22167,12 @@
             "value" : "Abilitando questa opzione mosta una schermata di condivisione dopo aver esportato i file."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シート表示をオンにすると、ファイルへのエクスポート後に共有シートが表示されます。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20672,6 +22256,12 @@
             "value" : "Tunnel & Abbinamento"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トンネルとペアリング"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20748,6 +22338,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifiche"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツイーク"
           }
         },
         "ko" : {
@@ -20845,6 +22441,12 @@
             "value" : "Sconosciuto"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20898,6 +22500,12 @@
             "value" : "Update"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデート"
+          }
+        },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20925,6 +22533,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update Available"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートがあります"
           }
         },
         "lt" : {
@@ -20986,6 +22600,12 @@
             "value" : "Aggiorna i certificati SSL"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSL証明書をアップデート"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21043,6 +22663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Updated"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新済み"
           }
         },
         "ko" : {
@@ -21105,6 +22731,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL"
@@ -21179,6 +22811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "値"
           }
         },
         "ko" : {
@@ -21276,6 +22914,12 @@
             "value" : "Versione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21336,6 +22980,12 @@
             "value" : "Version %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン %@"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21393,6 +23043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version History"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン履歴"
           }
         },
         "ko" : {
@@ -21479,6 +23135,12 @@
             "value" : "Mostra diritti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンタイトルメントを表示"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21561,6 +23223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visita il Patreon"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patreonを見る"
           }
         },
         "ko" : {
@@ -21647,6 +23315,12 @@
             "value" : "Visita il sito web"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webサイトを見る"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21704,6 +23378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What's New"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新機能"
           }
         },
         "ko" : {
@@ -21783,6 +23463,12 @@
             "value" : "Non puoi aggiornare ‘%@‘ con se stesso, usa un altro tool per fare l’aggiornamento."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@‘ をそれ自体でアップデートすることはできません。別のツールを使ってアップデートしてください。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21852,6 +23538,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il tuo file di abbinamento non è valido e non è compatibile con il tuo dispositivo, per favore importa un file di abbinamento valido."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリングファイルが無効で、お使いのデバイスと互換性がありません。有効なペアリングファイルをインポートしてください。"
           }
         },
         "ko" : {
