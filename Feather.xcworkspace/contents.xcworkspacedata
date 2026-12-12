@@ -2,21 +2,21 @@
 <Workspace
    version = "1.0">
    <FileRef
+      location = "group:Makefile">
+   </FileRef>
+   <FileRef
       location = "group:LICENSE">
    </FileRef>
    <FileRef
       location = "group:Feather.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:Zsign">
+      location = "group:CsignKit">
+   </FileRef>
+   <FileRef
+      location = "group:IdeviceKit">
    </FileRef>
    <FileRef
       location = "container:AltSourceKit">
-   </FileRef>
-   <FileRef
-      location = "group:NimbleKit">
-   </FileRef>
-   <FileRef
-      location = "container:IDeviceKitten">
    </FileRef>
 </Workspace>
