@@ -5517,6 +5517,12 @@
             "value" : "Ar norite atsisiųsti ir įdiegti šį failą?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy chcesz pobrać i zainstalować ten plik?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12041,6 +12047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sujungti entitlements"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scal uprawnienia"
           }
         },
         "ru" : {
@@ -21976,6 +21988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ši parinktis sujungia entitlements su pasirašomos programos įterptais entitlements."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta opcja scala uprawnienia z tymi, które są już osadzone w podpisywanej aplikacji."
           }
         },
         "ru" : {
