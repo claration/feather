@@ -223,9 +223,10 @@ internal final class AppCell: UICollectionViewCell {
 			guard 
 				let self,
 				let fileURL = Storage.shared.getAppDirectory(for: app),
-				let uuidString = app.uuid, let uuid = UUID(uuidString: uuidString) 
-			else { 
-				return 
+				let uuidString = app.uuid, 
+				let uuid = UUID(uuidString: uuidString) 
+			else {
+				return
 			}
 
 			let extractedImage = await LocalIconCache.image(from: fileURL, uuid: uuid)

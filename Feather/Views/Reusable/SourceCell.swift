@@ -28,7 +28,7 @@ internal final class SourceCell: UICollectionViewCell {
 		return v
 	}()
 
-	private let gradientView = GradientView()
+	private let gradientView = _GradientView()
 	
 	private var gradientLayer: CAGradientLayer {
 		gradientView.gradientLayer
@@ -222,7 +222,7 @@ internal final class SourceCell: UICollectionViewCell {
 	}
 }
 
-private final class GradientView: UIView {
+private final class _GradientView: UIView {
 	internal override class var layerClass: AnyClass {
 		CAGradientLayer.self
 	}

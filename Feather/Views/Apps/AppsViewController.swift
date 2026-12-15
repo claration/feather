@@ -242,6 +242,15 @@ extension AppsViewController {
 		}
 		
 		return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+			
+			let infoAction = UIAction(
+				title: "Get Info",
+				image: UIImage(systemName: "info.circle")
+			) { _ in
+				let nc = UINavigationController(rootViewController: AppViewController(app: app))
+				self?.present(nc, animated: true)
+			}
+			
 			let deleteAction = UIAction(
 				title: "Delete",
 				image: UIImage(systemName: "trash"),
@@ -250,8 +259,34 @@ extension AppsViewController {
 				self?.deleteApp(app)
 			}
 			
-			return UIMenu(children: [deleteAction])
+			return UIMenu(children: [infoAction, deleteAction])
 		}
+	}
+	
+	internal override func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+		guard 
+			let objectID = dataSource.itemIdentifier(for: indexPath),
+			let _ = app(for: objectID) 
+		else {
+			return
+		}
+		
+		#warning("TODO: This")
+
+//		let nc = UINavigationController(rootViewController: ActionSheetViewController(title: "Hi", hasUpdate: true))
+//		nc.modalPresentationStyle = .pageSheet
+//
+//		if let sheet = nc.sheetPresentationController {
+//			let detent2: UISheetPresentationController.Detent =
+//				._detent(withIdentifier: "Test2", constant: 270.0)
+//
+//			sheet.detents = [detent2, .large()]
+//			sheet.largestUndimmedDetentIdentifier = nil
+//			sheet.prefersGrabberVisible = true
+//			sheet.prefersScrollingExpandsWhenScrolledToEdge = false
+//			sheet.preferredCornerRadius = 20
+//		}
+//		present(nc, animated: true)
 	}
 }
 

@@ -4,6 +4,7 @@
 
 // Private
 #include "LSApplicationWorkspace.h"
+#include "UISheetPresentationControllerDetent.h"
 
 #include "FEDynamicIcon.h"
 #include "FEArchive.h"
