@@ -264,29 +264,27 @@ extension AppsViewController {
 	}
 	
 	internal override func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+		collectionView.deselectItem(at: indexPath, animated: true)
+		
 		guard 
 			let objectID = dataSource.itemIdentifier(for: indexPath),
-			let _ = app(for: objectID) 
+			let app = app(for: objectID) 
 		else {
 			return
 		}
-		
-		#warning("TODO: This")
 
-//		let nc = UINavigationController(rootViewController: ActionSheetViewController(title: "Hi", hasUpdate: true))
-//		nc.modalPresentationStyle = .pageSheet
-//
-//		if let sheet = nc.sheetPresentationController {
-//			let detent2: UISheetPresentationController.Detent =
-//				._detent(withIdentifier: "Test2", constant: 270.0)
-//
-//			sheet.detents = [detent2, .large()]
-//			sheet.largestUndimmedDetentIdentifier = nil
-//			sheet.prefersGrabberVisible = true
-//			sheet.prefersScrollingExpandsWhenScrolledToEdge = false
-//			sheet.preferredCornerRadius = 20
-//		}
-//		present(nc, animated: true)
+		let nc = UINavigationController(rootViewController: SigningViewController(app: app))
+		nc.modalPresentationStyle = .pageSheet
+
+		if let s = nc.sheetPresentationController {
+			s.detents = [._detent(withIdentifier: "160", constant: 160.0)]
+			s.largestUndimmedDetentIdentifier = nil
+			s.prefersGrabberVisible = true
+			s.prefersScrollingExpandsWhenScrolledToEdge = false
+			s.preferredCornerRadius = 20
+		}
+		
+		self.present(nc, animated: true)
 	}
 }
 

@@ -34,6 +34,7 @@ internal final class AppViewController: ThemedTableViewController {
 		super.viewDidLoad()
 		
 		self.title = app.name ?? "???"
+		self.navigationItem.largeTitleDisplayMode = .never
 		self.navigationItem.rightBarButtonItem = UIBarButtonItem.init(
 			barButtonSystemItem: .close, 
 			target: self, 
@@ -52,7 +53,7 @@ extension AppViewController {
 	
 	internal override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
 		switch section {
-		case 0: 6
+		case 0: 4
 		case 1: 1
 		default: 0
 		}
@@ -64,27 +65,22 @@ extension AppViewController {
 			for: indexPath
 		)
 		
-		cell.selectionStyle = .none
+		cell.selectionStyle = .default
 		
 		var content = cell.defaultContentConfiguration()
+		content.prefersSideBySideTextAndSecondaryText = true
 		
 		switch (indexPath.section, indexPath.row) {
 		case (0, 0):
 			content.text = "Name"
 			content.secondaryText = String(ipa.name)
 		case (0, 1):
-			content.text = "Executable"
-			content.secondaryText = String(ipa.executable)
-		case (0, 2):
 			content.text = "Version"
-			content.secondaryText = String(ipa.version)
-		case (0, 3):
-			content.text = "Build"
-			content.secondaryText = String(ipa.build)
-		case (0, 4):
+			content.secondaryText = "\(String(ipa.version)) (\(String(ipa.build)))"
+		case (0, 2):
 			content.text = "Identifier"
 			content.secondaryText = String(ipa.bundleId)
-		case (0, 5):
+		case (0, 3):
 			content.text = "Minimum Supported"
 			content.secondaryText = String(ipa.minOS)
 		case (1, 0):
@@ -114,6 +110,6 @@ extension AppViewController {
 	// MARK: Actions
 	
 	@objc private func closeSheet() {
-		self.dismiss(animated: true, completion: nil)
+		self.dismiss(animated: true)
 	}
 }

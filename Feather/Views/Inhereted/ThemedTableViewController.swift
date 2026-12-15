@@ -31,6 +31,6 @@ internal class ThemedTableViewController: UITableViewController {
 			self.navigationItem.largeTitleDisplayMode = .never
 		}
 		#endif
-		self.tableView.register(UITableViewCell.self, forCellReuseIdentifier: "Cell")
+		self.tableView.register(TableCell.self, forCellReuseIdentifier: "Cell")
 	}
 }
