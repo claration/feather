@@ -281,7 +281,6 @@ extension AppsViewController {
 			s.largestUndimmedDetentIdentifier = nil
 			s.prefersGrabberVisible = true
 			s.prefersScrollingExpandsWhenScrolledToEdge = false
-			s.preferredCornerRadius = 20
 		}
 		
 		self.present(nc, animated: true)
