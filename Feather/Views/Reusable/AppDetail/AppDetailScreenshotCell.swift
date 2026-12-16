@@ -19,14 +19,14 @@ internal final class AppDetailScreenshotCell: UICollectionViewCell {
 	// MARK: Views
 	
 	private let imageView: UIImageView = {
-		let iv = UIImageView()
-		iv.contentMode = .scaleAspectFill
-		iv.clipsToBounds = true
-		iv.backgroundColor = .secondarySystemFill
-		iv.layer.cornerRadius = 16
-		iv.layer.cornerCurve = .continuous
-		iv.layer.borderWidth = 1
-		return iv
+		let v = UIImageView()
+		v.contentMode = .scaleAspectFill
+		v.clipsToBounds = true
+		v.backgroundColor = .secondarySystemFill
+		v.layer.cornerRadius = 16
+		v.layer.cornerCurve = .continuous
+		v.layer.borderWidth = 1
+		return v
 	}()
 	
 	// MARK: Setup

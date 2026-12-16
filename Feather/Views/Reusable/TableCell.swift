@@ -7,7 +7,7 @@
 
 import UIKit
 
-internal final class TableCell: UITableViewCell {
+internal class TableCell: UITableViewCell {
 	internal static let reuseIdentifier = String(describing: TableCell.self)
 	
 	internal override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {

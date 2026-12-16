@@ -8,7 +8,7 @@
 import UIKit
 
 internal final class SettingsAppIconViewController: ThemedTableViewController {
-	internal struct AltIcon {
+	fileprivate struct AltIcon {
 		internal var key: String?
 		internal var title: String
 		internal var imageName: String
@@ -28,6 +28,8 @@ internal final class SettingsAppIconViewController: ThemedTableViewController {
 			AltIcon(key: "Wing", title: "Wing", imageName: "Wing")
 		]
 	]
+	
+	// MARK: Setup
 
 	internal override func viewDidLoad() {
 		super.viewDidLoad()
@@ -40,6 +42,9 @@ internal final class SettingsAppIconViewController: ThemedTableViewController {
 }
 
 extension SettingsAppIconViewController {
+	
+	// MARK: Overrides
+	
 	internal override func numberOfSections(in tableView: UITableView) -> Int {
 		iconSections.count
 	}
@@ -53,18 +58,22 @@ extension SettingsAppIconViewController {
 	}
 
 	internal override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-		let cell = tableView.dequeueReusableCell(withIdentifier: "Cell", for: indexPath)
+		guard let cell = tableView.dequeueReusableCell(
+			withIdentifier: IconCell.reuseIdentifier,
+			for: indexPath
+		) as? IconCell else {
+			return UITableViewCell()
+		}
+
 		let altIcon = icon(for: indexPath)
 		let currentIconKey = UIApplication.shared.alternateIconName
 		let isSelected = (altIcon.key == currentIconKey)
 
-		var content = cell.defaultContentConfiguration()
-		content.text = altIcon.title
-		content.image = UIImage(named: altIcon.imageName)!
-		content.imageProperties.maximumSize = CGSize(width: 40, height: 40)
-		content.imageProperties.cornerRadius = 8
-		cell.contentConfiguration = content
-
+		cell.configure(
+			image: UIImage(named: altIcon.imageName),
+			title: altIcon.title
+		)
+		
 		cell.accessoryType = isSelected ? .checkmark : .none
 		return cell
 	}

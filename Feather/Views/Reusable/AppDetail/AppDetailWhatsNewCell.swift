@@ -31,6 +31,8 @@ internal final class AppDetailWhatsNewCell: ExpandableCollectionViewCell {
 	
 	// MARK: Setup
 	
+	#warning("TODO: stack private lets")
+	
 	internal override init(frame: CGRect) {
 		super.init(frame: frame)
 		

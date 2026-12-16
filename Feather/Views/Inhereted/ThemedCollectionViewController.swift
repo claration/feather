@@ -76,9 +76,9 @@ extension UICollectionViewLayout {
 
 extension UICollectionLayoutListConfiguration {
 	fileprivate static var compact: UICollectionLayoutListConfiguration {
-		var configuration = UICollectionLayoutListConfiguration(appearance: .grouped)
-		configuration.headerMode = .supplementary
-		return configuration
+		var config = UICollectionLayoutListConfiguration(appearance: .grouped)
+		config.headerMode = .supplementary
+		return config
 	}
 }
 

@@ -23,6 +23,7 @@ internal class ThemedTableViewController: UITableViewController {
 	
 	internal override func viewDidLoad() {
 		super.viewDidLoad()
+		
 		#if os(iOS)
 		if self.navigationController?.viewControllers.first === self {
 			self.navigationItem.largeTitleDisplayMode = .always
@@ -31,6 +32,8 @@ internal class ThemedTableViewController: UITableViewController {
 			self.navigationItem.largeTitleDisplayMode = .never
 		}
 		#endif
-		self.tableView.register(TableCell.self, forCellReuseIdentifier: "Cell")
+		
+		self.tableView.register(TableCell.self, forCellReuseIdentifier: TableCell.reuseIdentifier)
+		self.tableView.register(IconCell.self, forCellReuseIdentifier: IconCell.reuseIdentifier)
 	}
 }

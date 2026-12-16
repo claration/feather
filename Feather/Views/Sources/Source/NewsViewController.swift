@@ -80,28 +80,28 @@ internal final class NewsViewController: UIViewController {
 	}()
 	
 	private lazy var closeButton: UIButton = {
-		var configuration: UIButton.Configuration
+		var config: UIButton.Configuration
 		if #available(iOS 26.0, *) {
-			configuration = .glass()
-			configuration.image = UIImage(
+			config = .glass()
+			config.image = UIImage(
 				systemName: "xmark",
 				withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .bold)
 			)
-			configuration.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 9, bottom: 9, trailing: 9)
+			config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 9, bottom: 9, trailing: 9)
 		} else {
-			configuration = .filled()
-			configuration.image = UIImage(
+			config = .filled()
+			config.image = UIImage(
 				systemName: "xmark",
 				withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .bold)
 			)
-			configuration.cornerStyle = .capsule
-			configuration.baseForegroundColor = .white
-			configuration.baseBackgroundColor = UIColor.black.withAlphaComponent(0.4)
-			configuration.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 9, bottom: 9, trailing: 9)
+			config.cornerStyle = .capsule
+			config.baseForegroundColor = .white
+			config.baseBackgroundColor = UIColor.black.withAlphaComponent(0.4)
+			config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 9, bottom: 9, trailing: 9)
 		}
 		
 		return UIButton(
-			configuration: configuration,
+			configuration: config,
 			primaryAction: UIAction { [weak self] _ in
 				self?.dismiss(animated: true)
 			}
@@ -110,22 +110,22 @@ internal final class NewsViewController: UIViewController {
 
 	private var linkButton: UIButton? {
 		guard let url = news.url else { return nil }
-		var configuration: UIButton.Configuration
+		var config: UIButton.Configuration
 		if #available(iOS 26.0, *) {
-			configuration = .prominentGlass()
-			configuration.title = "Open Link"
-			configuration.buttonSize = .large
+			config = .prominentGlass()
+			config.title = "Open Link"
+			config.buttonSize = .large
 		} else {
-			configuration = .filled()
-			configuration.title = "Open Link"
-			configuration.buttonSize = .large
-			configuration.cornerStyle = .capsule
-			configuration.baseBackgroundColor = .white
-			configuration.baseForegroundColor = .black
+			config = .filled()
+			config.title = "Open Link"
+			config.buttonSize = .large
+			config.cornerStyle = .large
+			config.baseBackgroundColor = .white
+			config.baseForegroundColor = .black
 		}
 		
 		return UIButton(
-			configuration: configuration,
+			configuration: config,
 			primaryAction: UIAction { _ in
 				UIApplication.shared.open(url)
 			}

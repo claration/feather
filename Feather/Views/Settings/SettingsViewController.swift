@@ -31,7 +31,7 @@ extension SettingsViewController {
 	
 	internal override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
 		let cell = tableView.dequeueReusableCell(
-			withIdentifier: "Cell",
+			withIdentifier: TableCell.reuseIdentifier,
 			for: indexPath
 		)
 		
@@ -71,13 +71,6 @@ extension SettingsViewController {
 	internal override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		switch (indexPath.section, indexPath.row) {
 		case (0, 0):
-//			Task {
-//				do {
-//					try await hi()
-//				} catch {
-//					print("Failed with error: \(error)")
-//				}
-//			}
 			self.navigationController?.pushViewController(UIViewController(), animated: true)
 		case (0, 1):
 			self.navigationController?.pushViewController(SettingsAppIconViewController(), animated: true)

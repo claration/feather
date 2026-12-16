@@ -10,7 +10,7 @@ import CsignKit
 
 internal final class AppViewController: ThemedTableViewController {
 	internal let app: AppInfoPresentable
-	internal var ipa: csign.AppInfo
+	internal var ipa: csign.AppInfo = .init()
 	
 	// MARK: Setup
 	

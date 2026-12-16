@@ -66,7 +66,7 @@ extension SettingsAdvancedViewController {
 	
 	internal override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
 		let cell = tableView.dequeueReusableCell(
-			withIdentifier: "Cell",
+			withIdentifier: TableCell.reuseIdentifier,
 			for: indexPath
 		)
 		

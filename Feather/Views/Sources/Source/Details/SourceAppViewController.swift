@@ -163,10 +163,10 @@ internal final class SourceAppViewController: UICollectionViewController {
 			case .screenshots:
 				return screenshotsSection(separator: separator, columnInset: columnInset)
 			case .details:
-				var configuration = UICollectionLayoutListConfiguration(appearance: .plain)
-				configuration.headerMode = .supplementary
-				configuration.backgroundColor = .clear
-				section = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
+				var config = UICollectionLayoutListConfiguration(appearance: .plain)
+				config.headerMode = .supplementary
+				config.backgroundColor = .clear
+				section = NSCollectionLayoutSection.list(using: config, layoutEnvironment: environment)
 			}
 			
 			section.contentInsets.leading = columnInset

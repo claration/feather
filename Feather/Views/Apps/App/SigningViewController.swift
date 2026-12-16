@@ -10,15 +10,36 @@ import CsignKit
 
 internal final class SigningViewController: UIViewController {
 	internal let app: AppInfoPresentable
-	internal var ipa: csign.AppInfo
+	internal var ipa: csign.AppInfo = .init()
 	
 	private var isExpanded = false
 	
 	private enum ButtonStyle { case filled, gray }
-	
-	private let buttonStack = UIStackView()
 	private var secondaryButtons: [UIButton] = []
-	private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+	
+	private let stackView: UIStackView = {
+		let v = UIStackView()
+		v.axis = .vertical
+		v.spacing = 10
+		return v
+	}()
+	
+	private lazy var tableView: UITableView = {
+		let v = UITableView(frame: .zero, style: .insetGrouped)
+		v.dataSource = self
+		v.delegate = self
+		v.register(TableCell.self, forCellReuseIdentifier: TableCell.reuseIdentifier)
+		v.register(IconCell.self, forCellReuseIdentifier: IconCell.reuseIdentifier)
+		v.alpha = 0
+		v.isHidden = true
+		return v
+	}()
+	
+	private let headerIconView: UIImageView = {
+		let v = UIImageView(image: UIImage(named: "Glyph"))
+		v.contentMode = .scaleAspectFit
+		return v
+	}()
 	
 	private var compactButtonsTop: NSLayoutConstraint!
 	private var expandedButtonsBottom: NSLayoutConstraint!
@@ -52,9 +73,7 @@ internal final class SigningViewController: UIViewController {
 		super.viewDidLoad()
 		self.view.backgroundColor = .systemGroupedBackground
 		
-		let l = UIImageView(image: UIImage(named: "Glyph"))
-		l.contentMode = .scaleAspectFit
-		self.navigationItem.titleView = l
+		self.navigationItem.titleView = headerIconView
 		self.navigationItem.largeTitleDisplayMode = .never
 		self.navigationItem.rightBarButtonItem = UIBarButtonItem.init(
 			barButtonSystemItem: .close, 
@@ -62,49 +81,26 @@ internal final class SigningViewController: UIViewController {
 			action: #selector(closeSheet)
 		)
 		
-		setupTable()
-		setupButtons()
-		setupConstraints()
-	}
-	
-	internal override func viewWillAppear(_ animated: Bool) {
-		super.viewWillAppear(animated)
-		navigationController?.setNavigationBarHidden(!isExpanded, animated: false)
-	}
-	
-	private func setupTable() {
-		tableView.dataSource = self
-		tableView.delegate = self
-		tableView.register(TableCell.self, forCellReuseIdentifier: "cell")
-		tableView.alpha = 0
-		tableView.isHidden = true
-		tableView.translatesAutoresizingMaskIntoConstraints = false
-		self.view.addSubview(tableView)
-	}
-	
-	private func setupButtons() {
-		buttonStack.axis = .vertical
-		buttonStack.spacing = 10
-		buttonStack.translatesAutoresizingMaskIntoConstraints = false
-		view.addSubview(buttonStack)
+		[tableView, stackView].forEach {
+			$0.translatesAutoresizingMaskIntoConstraints = false
+			self.view.addSubview($0)
+		}
 		
-		buttonStack.addArrangedSubview(
+		stackView.addArrangedSubview(
 			makeButton("Sign \(String(ipa.name))", style: .filled, action: #selector(primaryTapped))
 		)
 
-		secondaryButtons.forEach { buttonStack.addArrangedSubview($0) }
-	}
-	
-	private func setupConstraints() {
-		compactButtonsTop = buttonStack.topAnchor.constraint(equalTo: view.topAnchor, constant: 16)
-		expandedButtonsBottom = buttonStack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16)
+		secondaryButtons.forEach { stackView.addArrangedSubview($0) }
+		
+		compactButtonsTop = stackView.topAnchor.constraint(equalTo: view.topAnchor, constant: 16)
+		expandedButtonsBottom = stackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16)
 		compactTableBottom = tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-		expandedTableBottom = tableView.bottomAnchor.constraint(equalTo: buttonStack.topAnchor, constant: -12)
+		expandedTableBottom = tableView.bottomAnchor.constraint(equalTo: stackView.topAnchor, constant: -12)
 		
 		let guide = view.safeAreaLayoutGuide
 		NSLayoutConstraint.activate([
-			buttonStack.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 16),
-			buttonStack.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -16),
+			stackView.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 16),
+			stackView.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -16),
 			compactButtonsTop,
 			
 			tableView.topAnchor.constraint(equalTo: view.topAnchor),
@@ -114,11 +110,22 @@ internal final class SigningViewController: UIViewController {
 		])
 	}
 	
+	internal override func viewWillAppear(_ animated: Bool) {
+		super.viewWillAppear(animated)
+		self.navigationController?.setNavigationBarHidden(!isExpanded, animated: false)
+	}
+	
 	private func makeButton(_ title: String, style: ButtonStyle, action: Selector) -> UIButton {
 		var config: UIButton.Configuration = style == .filled ? .filled() : .gray()
-		config.title = title
-		config.cornerStyle = .large
-		config.buttonSize = .large
+		if #available(iOS 26.0, *) {
+			config = .prominentGlass()
+			config.title = title
+			config.buttonSize = .large
+		} else {
+			config.title = title
+			config.buttonSize = .large
+			config.cornerStyle = .large
+		}
 		config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
 			var outgoing = incoming
 			outgoing.font = UIFont.boldSystemFont(ofSize: UIFont.labelFontSize)
@@ -130,7 +137,7 @@ internal final class SigningViewController: UIViewController {
 		return button
 	}
 	
-	private func expandToTable() {
+	private func expandSheet() {
 		guard !isExpanded else { return }
 		isExpanded = true
 		
@@ -142,14 +149,15 @@ internal final class SigningViewController: UIViewController {
 		expandedTableBottom.isActive = true
 		
 		self.navigationController?.setNavigationBarHidden(false, animated: true)
-		let sheet = self.navigationController?.sheetPresentationController
 		
-		sheet?.animateChanges {
-			sheet?.detents = [.large()]
-			sheet?.selectedDetentIdentifier = .large
-			sheet?.prefersScrollingExpandsWhenScrolledToEdge = true
-			sheet?.prefersGrabberVisible = false
-			sheet?.preferredCornerRadius = nil
+		if let sheet = self.navigationController?.sheetPresentationController {
+			sheet.animateChanges {
+				sheet.detents = [.large()]
+				sheet.selectedDetentIdentifier = .large
+				sheet.prefersScrollingExpandsWhenScrolledToEdge = true
+				sheet.prefersGrabberVisible = false
+				sheet.preferredCornerRadius = nil
+			}
 		}
 		
 		UIView.animate(
@@ -178,14 +186,14 @@ extension SigningViewController {
 	}
 	
 	@objc private func expandTapped() { 
-		expandToTable() 
+		expandSheet() 
 	}
 	
 	@objc private func primaryTapped() {
 		if isExpanded {
 			performPrimaryAction()
 		} else {
-			expandToTable()
+			expandSheet()
 		}
 	}
 	
@@ -212,40 +220,59 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 	}
 	
 	internal func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-		let cell = tableView.dequeueReusableCell(
-			withIdentifier: "cell",
-			for: indexPath
-		)
-		
-		cell.selectionStyle = .default
-		cell.accessoryType = .disclosureIndicator
-		
-		var content = cell.defaultContentConfiguration()
-		content.prefersSideBySideTextAndSecondaryText = true
-		
+		let cell: UITableViewCell
+
 		switch (indexPath.section, indexPath.row) {
 		case (0, 0):
-			content.text = "Icon"
-		case (0, 1):
-			content.text = "Name"
-			content.secondaryText = String(ipa.name)
-		case (0, 2):
-			content.text = "Identifier"
-			content.secondaryText = String(ipa.bundleId)
-		case (0, 3):
-			content.text = "Version"
-			content.secondaryText = String(ipa.version)
-		case (1, 0):
-			content.text = "Signing"
-		case (2, 0):
-			content.text = "Frameworks & PlugIns"
-		case (2, 1):
-			content.text = "Properties"
+			cell = tableView.dequeueReusableCell(
+				withIdentifier: IconCell.reuseIdentifier,
+				for: indexPath
+			)
 		default:
-			break
+			cell = tableView.dequeueReusableCell(
+				withIdentifier: TableCell.reuseIdentifier,
+				for: indexPath
+			)
 		}
-		
-		cell.contentConfiguration = content
+
+		cell.selectionStyle = .default
+		cell.accessoryType = .disclosureIndicator
+
+		switch (indexPath.section, indexPath.row) {
+		case (0, 0):
+			if let iconCell = cell as? IconCell {
+				iconCell.configure(
+					image: nil,
+					title: nil
+				)
+			}
+		default:
+			var content = cell.defaultContentConfiguration()
+			content.prefersSideBySideTextAndSecondaryText = true
+
+			switch (indexPath.section, indexPath.row) {
+			case (0, 1):
+				content.text = "Name"
+				content.secondaryText = String(ipa.name)
+			case (0, 2):
+				content.text = "Identifier"
+				content.secondaryText = String(ipa.bundleId)
+			case (0, 3):
+				content.text = "Version"
+				content.secondaryText = String(ipa.version)
+			case (1, 0):
+				content.text = "Signing"
+			case (2, 0):
+				content.text = "Frameworks & PlugIns"
+			case (2, 1):
+				content.text = "Properties"
+			default:
+				break
+			}
+
+			cell.contentConfiguration = content
+		}
+
 		return cell
 	}
 	
