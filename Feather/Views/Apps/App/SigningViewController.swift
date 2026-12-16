@@ -38,6 +38,12 @@ internal final class SigningViewController: UIViewController {
 	private let headerIconView: UIImageView = {
 		let v = UIImageView(image: UIImage(named: "Glyph"))
 		v.contentMode = .scaleAspectFit
+		v.tintColor = .label
+		v.translatesAutoresizingMaskIntoConstraints = false
+		NSLayoutConstraint.activate([
+			v.widthAnchor.constraint(equalToConstant: 42),
+			v.heightAnchor.constraint(equalToConstant: 42),
+		])
 		return v
 	}()
 	
@@ -274,6 +280,14 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 		}
 
 		return cell
+	}
+	
+	internal func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+		switch section {
+		case 1: "Signing"
+		case 2: "Advanced"
+		default: nil
+		}
 	}
 	
 	internal func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
