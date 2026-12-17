@@ -1,5 +1,5 @@
 {
-  "originHash" : "758ec8cd2fd9b4cae6b8e955821a3460bc5a24c45b126cff00e8ec0f00c21fce",
+  "originHash" : "2c8d89af75d1d7ac4ee774879fb0c37b739c6056e666247e421e638cf4a188f5",
   "pins" : [
     {
       "identity" : "flyingfox",
@@ -15,15 +15,6 @@
       "location" : "https://github.com/kean/Nuke",
       "state" : {
         "revision" : "0ead44350d2737db384908569c012fe67c421e4d"
-      }
-    },
-    {
-      "identity" : "openssl",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/krzyzanowskim/OpenSSL",
-      "state" : {
-        "revision" : "623c84da314e85363236507ca38a4bde65df21c3",
-        "version" : "3.3.3001"
       }
     },
     {

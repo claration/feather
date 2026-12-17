@@ -1,5 +1,6 @@
 #include "csign/sign.hpp"
 #include "try.hpp"
+#include "crypto/backend.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -7,8 +8,6 @@
 #include <cstdio>
 #include <mutex>
 #include <thread>
-
-#include <openssl/evp.h>
 
 namespace csign {
 
@@ -289,20 +288,16 @@ Result<Bytes> codeDirectory(int hashType, const Bytes& img, size_t limit, const 
 				failed = true;
 			};
 			
-			std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> ctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
-			if (!ctx) 
-				return report("cannot allocate page digest context");
-			
-			const EVP_MD* md = hashType == 1 ? EVP_sha1() : EVP_sha256();
+			const crypto::Hash hash = hashType == 1 ? crypto::Hash::SHA1 : crypto::Hash::SHA256;
 			while (!failed) {
 				size_t start = next.fetch_add(64);
 				if (start >= nCode) break;
 				for (size_t i = start; i < std::min(start + 64, nCode); ++i) {
-					unsigned length = 0;
-					if (!EVP_DigestInit_ex(ctx.get(), md, nullptr) ||
-						!EVP_DigestUpdate(ctx.get(), img.data() + i * 4096, std::min<size_t>(4096, limit - i * 4096)) ||
-						!EVP_DigestFinal_ex(ctx.get(), cd.data() + hashesOff + i * hs, &length) || length != hs)
+					Result<Bytes> page = crypto::hash(hash, img.data() + i * 4096, std::min<size_t>(4096, limit - i * 4096));
+					if (!page.ok() || page.value.size() != hs)
 						return report("page digest failed");
+					
+					std::copy(page.value.begin(), page.value.end(), cd.begin() + hashesOff + i * hs);
 				}
 			}
 		};

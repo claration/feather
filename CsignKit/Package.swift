@@ -16,24 +16,23 @@ let package = Package(
 			targets: ["CsignKit"]
 		)
 	],
-	dependencies: [
-		.package(url: "https://github.com/krzyzanowskim/OpenSSL", from: "3.3.3001")
-	],
 	targets: [
 		.target(
 			name: "CsignKit",
-			dependencies: [
-				.product(name: "OpenSSL", package: "OpenSSL")
-			],
 			path: ".",
 			exclude: [
 				"src/main.cpp",
 				"CMakeLists.txt",
-				"embedded"
+				"embedded",
+				"tests"
 			],
 			sources: [
 				"src/appinfo.cpp",
 				"src/crypto.cpp",
+				"src/crypto/x509.cpp",
+				"src/crypto/pkcs12.cpp",
+				"src/crypto/backend_apple.cpp",
+				"src/crypto/backend_openssl.cpp",
 				"src/macho.cpp",
 				"src/node.cpp",
 				"src/plist.cpp",
@@ -42,16 +41,14 @@ let package = Package(
 			],
 			publicHeadersPath: "include",
 			cxxSettings: [
-				.headerSearchPath("include"),
-				.unsafeFlags([
-					"-std=c++17",
-					"-stdlib=libc++",
-					"-xc++",
-					"-fno-exceptions",
-				]),
+				.define("CSIGN_USE_OPENSSL", .when(platforms: [.linux, .android, .windows])),
+				.unsafeFlags(["-fno-exceptions"])
 			],
 			linkerSettings: [
-				.linkedFramework("OpenSSL")
+				.linkedFramework("Security", .when(platforms: [.iOS, .macOS, .tvOS, .watchOS])),
+				.linkedFramework("CoreFoundation", .when(platforms: [.iOS, .macOS, .tvOS, .watchOS])),
+				.linkedLibrary("crypto", .when(platforms: [.linux, .android, .windows])),
+				.linkedLibrary("z")
 			]
 		)
 	],
