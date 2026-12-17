@@ -9,3 +9,5 @@ tests
 .vscode
 Package.resolved
 .swiftpm
+*cross
+*musl
