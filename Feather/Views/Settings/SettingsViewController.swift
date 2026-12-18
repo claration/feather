@@ -9,6 +9,9 @@ import UIKit
 import Nuke
 
 internal final class SettingsViewController: ThemedTableViewController {
+	
+	// MARK: Setup
+	
 	internal override func viewDidLoad() {
 		super.viewDidLoad()
 		self.title = "Settings"
@@ -16,6 +19,9 @@ internal final class SettingsViewController: ThemedTableViewController {
 }
 
 extension SettingsViewController {
+	
+	// MARK: Overrides
+	
 	internal override func numberOfSections(in tableView: UITableView) -> Int {
 		3
 	}
@@ -71,7 +77,7 @@ extension SettingsViewController {
 	internal override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		switch (indexPath.section, indexPath.row) {
 		case (0, 0):
-			self.navigationController?.pushViewController(UIViewController(), animated: true)
+			self.navigationController?.pushViewController(SettingsAppearanceViewController(), animated: true)
 		case (0, 1):
 			self.navigationController?.pushViewController(SettingsAppIconViewController(), animated: true)
 		case (0, 2):

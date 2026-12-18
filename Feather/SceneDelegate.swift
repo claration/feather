@@ -32,8 +32,8 @@ internal final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 		}
 		
 		window.overrideUserInterfaceStyle = UIUserInterfaceStyle(
-			rawValue: UserDefaults.standard.integer(forKey: "Feather.userInterfaceStyle")
-		) ?? .unspecified
+			rawValue: Preferences.userInterfaceStyle
+		)!
 		
 		window.makeKeyAndVisible()
 		
