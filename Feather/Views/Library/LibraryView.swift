@@ -70,6 +70,8 @@ struct LibraryView: View {
 	
 	// MARK: Body
 	var body: some View {
+		let selectableAppUUIDs = _editMode.isEditing ? Set(_getAllApps().compactMap(\.uuid)) : []
+
 		NBNavigationView(.localized("Library")) {
 			NBListAdaptable {
 				if
@@ -114,7 +116,13 @@ struct LibraryView: View {
 					}
 				}
 			}
-			.searchable(text: $_searchText, placement: .platform())
+			.librarySearch(text: $_searchText) {
+				EditButton()
+				Spacer()
+				if _editMode.isEditing {
+					_selectionActions(for: selectableAppUUIDs)
+				}
+			}
 			.compatSearchScopes($_selectedScope) {
 				ForEach(Scope.allCases, id: \.displayName) { scope in
 					Text(scope.displayName).tag(scope)
@@ -147,12 +155,8 @@ struct LibraryView: View {
 				}
 				
 				if _editMode.isEditing {
-					NBToolbarButton(
-						.localized("Delete"),
-						systemImage: "trash",
-						isDisabled: _selectedAppUUIDs.isEmpty
-					) {
-						_bulkDeleteSelectedApps()
+					ToolbarItemGroup(placement: .topBarTrailing) {
+						_selectionActions(for: selectableAppUUIDs)
 					}
 				} else {
 					ToolbarItem(placement: .topBarTrailing) {
@@ -244,10 +248,8 @@ struct LibraryView: View {
 					_selectedInstallAppPresenting = AnyApp(base: latest)
 				}
 			}
-			.onChange(of: _editMode) { mode in
-				if mode == .inactive {
-					_selectedAppUUIDs.removeAll()
-				}
+			.onChange(of: selectableAppUUIDs) { uuids in
+				_selectedAppUUIDs.formIntersection(uuids)
 			}
 			.onChange(of: updateManager.isChecking) { isChecking in
 				_handleUpdateCheckStateChange(isChecking)
@@ -256,8 +258,54 @@ struct LibraryView: View {
 	}
 }
 
+private extension View {
+	@ViewBuilder
+	func librarySearch<Actions: View>(text: Binding<String>, @ViewBuilder actions: () -> Actions) -> some View {
+		if #available(iOS 17.1, *) {
+			searchable(text: text, placement: .platform())
+				.searchPresentationToolbarBehavior(.avoidHidingContent)
+		} else {
+			let controls = actions()
+			safeAreaInset(edge: .top) {
+				LegacyLibrarySearchToolbar(controls: controls)
+			}
+			.searchable(text: text, placement: .platform())
+		}
+	}
+}
+
+// Older iPhones hide the navigation bar while search is active.
+private struct LegacyLibrarySearchToolbar<Controls: View>: View {
+	@Environment(\.isSearching) private var isSearching
+	let controls: Controls
+
+	var body: some View {
+		if isSearching && UIDevice.current.userInterfaceIdiom == .phone {
+			HStack(spacing: 20) { controls }
+				.padding(.horizontal)
+				.frame(minHeight: 44)
+				.background(.bar)
+		}
+	}
+}
+
 // MARK: - Extension: View
 extension LibraryView {
+	@ViewBuilder
+	private func _selectionActions(for uuids: Set<String>) -> some View {
+		let allSelected = !uuids.isEmpty && uuids.isSubset(of: _selectedAppUUIDs)
+		Button(allSelected ? String.localized("Deselect All") : String.localized("Select All")) {
+			_selectedAppUUIDs = allSelected ? [] : uuids
+		}
+		.disabled(uuids.isEmpty)
+
+		Button(action: _bulkDeleteSelectedApps) {
+			Label(.localized("Delete"), systemImage: "trash")
+				.labelStyle(.iconOnly)
+		}
+		.disabled(_selectedAppUUIDs.isDisjoint(with: uuids))
+	}
+
 	@ViewBuilder
 	private func _importActions() -> some View {
 		Button(.localized("Import from Files"), systemImage: "folder") {
