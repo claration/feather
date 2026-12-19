@@ -7,7 +7,7 @@
 // The primitives csign needs from a crypto library. There is one implementation per backend:
 //   backend_apple.cpp    CommonCrypto + Security.framework (iOS, macOS, ...)
 //   backend_openssl.cpp  OpenSSL (Linux and anything else, or Apple when built with CSIGN_USE_OPENSSL)
-// Everything else (PKCS #12, X.509, CMS) is built on top of this and does not depend on the backend.
+// X.509 and CMS use these primitives. PKCS #12 parsing is backend-specific.
 namespace csign::crypto {
 
 enum class Hash { MD5, SHA1, SHA224, SHA256, SHA384, SHA512 };

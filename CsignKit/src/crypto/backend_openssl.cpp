@@ -3,10 +3,12 @@
 #if !defined(__APPLE__) || defined(CSIGN_USE_OPENSSL)
 
 #include "../try.hpp"
+#include "pki.hpp"
 
 #include <openssl/err.h>
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
+#include <openssl/pkcs12.h>
 #include <openssl/x509.h>
 #if OPENSSL_VERSION_NUMBER >= 0x30000000L
 # include <openssl/provider.h>
@@ -200,5 +202,65 @@ bool verify(const Bytes& spki, Hash h, const uint8_t* data, size_t n, const Byte
 }
 
 }  // namespace csign::crypto
+
+namespace csign::pki {
+
+Result<Pkcs12> parsePkcs12(const Bytes& data, const std::string& password) {
+	if (data.empty() || data.size() > LONG_MAX)
+		return fail("not a valid .p12 file");
+	if (password.find('\0') != std::string::npos)
+		return fail(".p12 password contains a null byte");
+
+	crypto::loadProviders();
+	ERR_clear_error();
+	const unsigned char* cursor = data.data();
+	std::unique_ptr<PKCS12, decltype(&PKCS12_free)> p12(
+		d2i_PKCS12(nullptr, &cursor, static_cast<long>(data.size())), PKCS12_free);
+	if (!p12)
+		return crypto::opensslFailure("not a valid .p12 file");
+
+	EVP_PKEY* key = nullptr;
+	X509* leaf = nullptr;
+	STACK_OF(X509)* chain = nullptr;
+	int parsed = PKCS12_parse(p12.get(), password.c_str(), &key, &leaf, &chain);
+	crypto::KeyPtr ownedKey(key, EVP_PKEY_free);
+	std::unique_ptr<X509, decltype(&X509_free)> ownedLeaf(leaf, X509_free);
+	auto freeChain = [](STACK_OF(X509)* certs) { sk_X509_pop_free(certs, X509_free); };
+	std::unique_ptr<STACK_OF(X509), decltype(freeChain)> ownedChain(chain, freeChain);
+	if (!parsed)
+		return crypto::opensslFailure("cannot open .p12 (wrong password?)");
+	if (!key || !leaf)
+		return fail(".p12 does not contain a certificate and private key");
+
+	// The shared identity loader expects PKCS #8 keys and DER certificates.
+	std::unique_ptr<PKCS8_PRIV_KEY_INFO, decltype(&PKCS8_PRIV_KEY_INFO_free)> info(
+		EVP_PKEY2PKCS8(key), PKCS8_PRIV_KEY_INFO_free);
+	if (!info)
+		return crypto::opensslFailure("cannot convert .p12 private key");
+
+	auto encode = [](auto* object, auto i2d) -> Result<Bytes> {
+		int size = i2d(object, nullptr);
+		if (size <= 0)
+			return crypto::opensslFailure("cannot size .p12 entry");
+		Bytes der(size);
+		unsigned char* out = der.data();
+		if (i2d(object, &out) != size)
+			return crypto::opensslFailure("cannot encode .p12 entry");
+		return der;
+	};
+
+	Pkcs12 result;
+	CS_ASSIGN(Bytes privateKey, encode(info.get(), i2d_PKCS8_PRIV_KEY_INFO));
+	result.keys.push_back(std::move(privateKey));
+	CS_ASSIGN(Bytes cert, encode(leaf, i2d_X509));
+	result.certs.push_back(std::move(cert));
+	for (int i = 0; i < sk_X509_num(chain); ++i) {
+		CS_ASSIGN(Bytes extra, encode(sk_X509_value(chain, i), i2d_X509));
+		result.certs.push_back(std::move(extra));
+	}
+	return result;
+}
+
+}  // namespace csign::pki
 
 #endif

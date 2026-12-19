@@ -12,16 +12,9 @@ namespace {
 using crypto::Cipher;
 using crypto::Hash;
 
-const char* const ID_DATA = "1.2.840.113549.1.7.1";
-const char* const ID_ENCRYPTED_DATA = "1.2.840.113549.1.7.6";
 const char* const PKCS12_PBE = "1.2.840.113549.1.12.1.";
 const char* const PBES2 = "1.2.840.113549.1.5.13";
 const char* const PBKDF2 = "1.2.840.113549.1.5.12";
-const char* const PBMAC1 = "1.2.840.113549.1.5.14";
-const char* const KEY_BAG = "1.2.840.113549.1.12.10.1.1";
-const char* const SHROUDED_KEY_BAG = "1.2.840.113549.1.12.10.1.2";
-const char* const CERT_BAG = "1.2.840.113549.1.12.10.1.3";
-const char* const X509_CERTIFICATE = "1.2.840.113549.1.9.22.1";
 const char* const RSA_ENCRYPTION = "1.2.840.113549.1.1.1";
 const char* const EC_PUBLIC_KEY = "1.2.840.10045.2.1";
 
@@ -347,7 +340,21 @@ Result<Bytes> decryptPkcs8(const Bytes& encrypted, const std::string& password) 
 	return fail(error);
 }
 
+}  // namespace
+
+#if defined(__APPLE__) && !defined(CSIGN_USE_OPENSSL)
+
 // ---- PKCS #12
+
+namespace {
+
+const char* const ID_DATA = "1.2.840.113549.1.7.1";
+const char* const ID_ENCRYPTED_DATA = "1.2.840.113549.1.7.6";
+const char* const PBMAC1 = "1.2.840.113549.1.5.14";
+const char* const KEY_BAG = "1.2.840.113549.1.12.10.1.1";
+const char* const SHROUDED_KEY_BAG = "1.2.840.113549.1.12.10.1.2";
+const char* const CERT_BAG = "1.2.840.113549.1.12.10.1.3";
+const char* const X509_CERTIFICATE = "1.2.840.113549.1.9.22.1";
 
 struct Safe {
 	std::vector<Bytes> keys;
@@ -566,6 +573,8 @@ Result<Pkcs12> parsePkcs12(const Bytes& data, const std::string& password) {
 	
 	return fail(error);
 }
+
+#endif
 
 // MARK: - PEM
 
