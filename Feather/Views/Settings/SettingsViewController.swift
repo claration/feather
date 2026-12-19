@@ -46,7 +46,7 @@ extension SettingsViewController {
 		
 		switch (indexPath.section, indexPath.row) {
 		case (0, 0):
-			content.image = LocalIconCache(symbolName: "textformat", color: .systemBlue).image()
+			content.image = LocalIconCache(symbolName: "textformat", color: .tintColor).image()
 			content.text = "Appearance"
 		case (0, 1):
 			content.image = LocalIconCache(symbolName: "app.gift.fill", color: .systemBlue).image()
@@ -55,7 +55,7 @@ extension SettingsViewController {
 			content.image = LocalIconCache(symbolName: "gearshape.2.fill", color: .systemGray).image()
 			content.text = "Advanced"
 		case (1, 0):
-			content.image = LocalIconCache(symbolName: "checkmark.seal.fill", color: .systemGreen).image()
+			content.image = LocalIconCache(symbolName: "checkmark.seal", color: .systemGreen).image()
 			content.text = "Certificates"
 		case (1, 1):
 			content.image = LocalIconCache(symbolName: "pencil.line", color: .systemBlue).image()
@@ -64,10 +64,10 @@ extension SettingsViewController {
 			content.image = LocalIconCache(symbolName: "arrow.down.app", color: .systemIndigo).image()
 			content.text = "Installation"
 		case (2, 0):
-			content.image = LocalIconCache(symbolName: "questionmark.app.fill", color: .systemGray).image()
+			content.image = LocalIconCache(symbolName: "questionmark.app", color: .systemGray).image()
 			content.text = "About"
 		default: break
-		}
+		}	
 		
 		cell.contentConfiguration = content
 		
@@ -83,7 +83,7 @@ extension SettingsViewController {
 		case (0, 2):
 			self.navigationController?.pushViewController(SettingsAdvancedViewController(), animated: true)
 		case (2, 0):
-			self.navigationController?.pushViewController(UIViewController(), animated: true)
+			self.navigationController?.pushViewController(SettingsAboutViewController(), animated: true)
 		default: break
 		}
 		
