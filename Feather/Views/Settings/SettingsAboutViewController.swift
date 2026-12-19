@@ -49,6 +49,8 @@ internal final class SettingsAboutViewController: UIViewController {
 		self.view.backgroundColor = .systemBackground
 		self.navigationItem.largeTitleDisplayMode = .never
 		
+		#warning("TODO: this needs to be looked at, asap")
+		
 		iconImageView.image = UIImage(named: "App_Unknown")
 		titleLabel.text = "Feather"
 		
@@ -56,8 +58,8 @@ internal final class SettingsAboutViewController: UIViewController {
 		self.view.addSubview(stackView)
 		
 		NSLayoutConstraint.activate([
-			iconImageView.widthAnchor.constraint(equalToConstant: 72),
-			iconImageView.heightAnchor.constraint(equalToConstant: 72),
+			iconImageView.widthAnchor.constraint(equalToConstant: Self.iconSize),
+			iconImageView.heightAnchor.constraint(equalToConstant: Self.iconSize),
 			
 			stackView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
 			stackView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
