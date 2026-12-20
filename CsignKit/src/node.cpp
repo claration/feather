@@ -1132,17 +1132,19 @@ bool Bundle::isBundle(Node& n) {
 	return endsWith(n.name, ".framework") && currentVersion(n) != nullptr;
 }
 
-static void findBundles(Node& n, std::vector<Node*>& out) {
+static void findBundles(Node& n, std::vector<Node*>& out, bool includeResourceBundles) {
 	for (auto& c : n.children) {
 		if (!c->isDir() || c->name == "_CodeSignature") continue;
-		if (Bundle::isBundle(*c)) out.push_back(c.get());
-		else findBundles(*c, out);
+		const bool resourceBundle = includeResourceBundles && hasExtension(c->name, {".bundle", ".plugin"}) &&
+			(hasInfoPlist(c.get()) || hasInfoPlist(c->child("Contents")));
+		if (resourceBundle || Bundle::isBundle(*c)) out.push_back(c.get());
+		else findBundles(*c, out, includeResourceBundles);
 	}
 }
 
-std::vector<Node*> Bundle::nested() {
+std::vector<Node*> Bundle::nested(bool includeResourceBundles) {
 	std::vector<Node*> out;
-	findBundles(*root_, out);
+	findBundles(*root_, out, includeResourceBundles);
 	return out;
 }
 

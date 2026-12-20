@@ -10,16 +10,17 @@ struct AppInfo {
 	std::string build;				// CFBundleVersion
 	std::string executable;			// CFBundleExecutable
 	std::string minOS;				// MinimumOSVersion (iOS) or LSMinimumSystemVersion (macOS)
+	std::string bundlePath;			// path within the package
 	Value info;						// Info.plist
-	Value entitlements;
 	std::vector<MachOInfo> slices;
+	std::vector<AppInfo> embeddedBundles;
 	Bytes icon;
 };
 
 // .app
-Result<AppInfo> readAppInfo(Bundle& app, bool withIcon = true);
+Result<AppInfo> readAppInfo(Bundle& app, bool withIcon = true, bool withEmbeddedBundles = true);
 // .ipa, machO
-Result<AppInfo> readAppInfo(Package& pkg, bool withIcon = true);
+Result<AppInfo> readAppInfo(Package& pkg, bool withIcon = true, bool withEmbeddedBundles = true);
 
 Bytes findIcon(Bundle& app);
 

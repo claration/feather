@@ -1,6 +1,8 @@
 #include "csign/sign.hpp"
 #include "try.hpp"
 #include "crypto/backend.hpp"
+#include "crypto/der.hpp"
+#include "crypto/pki.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -877,6 +879,108 @@ Result<size_t> editLoadCommands(Bytes& f, const LoadEdits& e) {
 	return changed;
 }
 
+namespace {
+
+namespace asn1 = csign::der;
+
+struct SignatureBlobs {
+	Bytes xmlEntitlements, derEntitlements, cms;
+};
+
+Result<SignatureBlobs> signatureBlobs(const Bytes& file, size_t base, size_t sliceSize, size_t command) {
+	SignatureBlobs blobs;
+	if (!command) return blobs;
+
+	const size_t offset = le32(file, command + 8), size = le32(file, command + 12);
+	if (offset > sliceSize || size > sliceSize - offset || size < 12)
+		return fail("invalid code signature range");
+	const uint8_t* signature = file.data() + base + offset;
+	const size_t length = be32(signature + 4), count = be32(signature + 8);
+	if (be32(signature) != 0xfade0cc0 || length < 12 || length > size || count > (length - 12) / 8)
+		return fail("corrupt code signature");
+
+	for (size_t i = 0; i < count; i++) {
+		const uint8_t* entry = signature + 12 + 8 * i;
+		Bytes* target;
+		uint32_t magic;
+		switch (be32(entry)) {
+			case 5: target = &blobs.xmlEntitlements; magic = 0xfade7171; break;
+			case 7: target = &blobs.derEntitlements; magic = 0xfade7172; break;
+			case 0x10000: target = &blobs.cms; magic = 0xfade0b01; break;
+			default: continue;
+		}
+		const size_t blobOffset = be32(entry + 4);
+		if (blobOffset < 12 + 8 * count || blobOffset > length || length - blobOffset < 8)
+			return fail("corrupt code signature slot");
+		const uint8_t* blob = signature + blobOffset;
+		const size_t blobLength = be32(blob + 4);
+		if (be32(blob) != magic || blobLength < 8 || blobLength > length - blobOffset)
+			return fail("corrupt code signature blob");
+		target->assign(blob + 8, blob + blobLength);
+	}
+	return blobs;
+}
+
+Result<Value> readDerValue(const asn1::Tlv& tlv, unsigned depth) {
+	if (depth > 32) return fail("DER entitlements nest too deeply");
+
+	asn1::Reader children(tlv);
+	switch (tlv.tag) {
+		case 0x01:
+			if (tlv.bodyLen != 1) return fail("invalid DER entitlement boolean");
+			return Value(tlv.body[0] != 0);
+		case asn1::INTEGER: {
+			if (!tlv.bodyLen || tlv.bodyLen > 8) return fail("invalid DER entitlement integer");
+			int64_t n = tlv.body[0] & 0x80 ? -1 : 0;
+			for (size_t i = 0; i < tlv.bodyLen; i++) n = n * 256 + tlv.body[i];
+			return Value(n);
+		}
+		case 0x0c:
+			return Value(std::string(tlv.body, tlv.body + tlv.bodyLen));
+		case asn1::OCTET_STRING:
+			return Value::data(tlv.bytes());
+		case asn1::SEQUENCE: {
+			Value array = Value::array();
+			while (!children.empty()) {
+				CS_ASSIGN(asn1::Tlv element, children.next());
+				CS_ASSIGN(Value value, readDerValue(element, depth + 1));
+				array.push(std::move(value));
+			}
+			return array;
+		}
+		case 0xb0:
+		case asn1::SET: {
+			Value dict = Value::dict();
+			while (!children.empty()) {
+				CS_ASSIGN(asn1::Tlv entry, children.next(asn1::SEQUENCE));
+				asn1::Reader fields(entry);
+				CS_ASSIGN(asn1::Tlv key, fields.next(0x0c));
+				CS_ASSIGN(asn1::Tlv element, fields.next());
+				if (!fields.empty()) return fail("invalid DER entitlement entry");
+				CS_ASSIGN(dict[std::string(key.body, key.body + key.bodyLen)], readDerValue(element, depth + 1));
+			}
+			return dict;
+		}
+		default:
+			return fail("unsupported DER entitlement type");
+	}
+}
+
+Result<Value> readDerEntitlements(const Bytes& data) {
+	asn1::Reader reader(data);
+	CS_ASSIGN(asn1::Tlv root, reader.next());
+	if (root.tag == 0x70) {
+		asn1::Reader fields(root);
+		CS_ASSIGN(asn1::Tlv version, fields.next(asn1::INTEGER));
+		if (version.bodyLen != 1 || version.body[0] != 1) return fail("unsupported DER entitlements version");
+		CS_ASSIGN(root, fields.next());
+	}
+	if (root.tag != 0xb0 && root.tag != asn1::SET) return fail("invalid DER entitlements dictionary");
+	return readDerValue(root, 0);
+}
+
+} // namespace
+
 Result<std::vector<MachOInfo>> inspectMachO(const Bytes& f) {
 	CS_ASSIGN(Ranges ranges, sliceRanges(f));
 	std::vector<MachOInfo> out;
@@ -890,6 +994,7 @@ Result<std::vector<MachOInfo>> inspectMachO(const Bytes& f) {
 		
 		MachOInfo m;
 		m.arch = archName(le32(f, base + 4), le32(f, base + 8));
+		size_t signature = 0;
 		
 		auto visit = [&](size_t at, uint32_t cmd, uint32_t size) {
 			if (cmd == LC_BUILD_VERSION && size >= 24) {
@@ -905,12 +1010,22 @@ Result<std::vector<MachOInfo>> inspectMachO(const Bytes& f) {
 				m.dylibs.push_back(cString(f, at + le32(f, at + 8), at + size));
 			} else if (cmd == LC_RPATH && size >= 12) {
 				m.rpaths.push_back(cString(f, at + le32(f, at + 8), at + size));
-			} else if (cmd == LC_CODE_SIGNATURE) {
-				m.signedCode = true;
+			} else if (cmd == LC_CODE_SIGNATURE && size >= 16) {
+				signature = at;
 			}
 		};
 		
 		CS_TRY(eachLoadCommand(f, base, range.second, visit));
+		Result<SignatureBlobs> signatureInfo = signatureBlobs(f, base, range.second, signature);
+		if (signatureInfo.ok()) {
+			const auto& blobs = signatureInfo.value;
+			Result<Value> entitlements = blobs.xmlEntitlements.empty() ? Value() : parsePlist(blobs.xmlEntitlements);
+			if ((!entitlements.ok() || entitlements.value.type == Value::Null) && !blobs.derEntitlements.empty())
+				entitlements = readDerEntitlements(blobs.derEntitlements);
+			if (entitlements.ok()) m.entitlements = std::move(entitlements.value);
+			Result<std::string> signer = pki::cmsSignerIdentity(blobs.cms);
+			if (signer.ok()) m.signerIdentity = std::move(signer.value);
+		}
 		out.push_back(std::move(m));
 	}
 	

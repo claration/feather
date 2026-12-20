@@ -26,10 +26,7 @@ Status inspectExecutable(Node& exe, AppInfo& a) {
 	CS_TRY(exe.load());
 	const Bytes& data = exe.data();
 	if (!isMachO(data)) return Status();
-	CS_ASSIGN(std::vector<MachOInfo> slices, inspectMachO(data));
-	CS_ASSIGN(Value entitlements, readEntitlements(data));
-	a.slices = std::move(slices);
-	a.entitlements = std::move(entitlements);
+	CS_ASSIGN(a.slices, inspectMachO(data));
 	return Status();
 }
 
@@ -99,30 +96,39 @@ Bytes findIcon(Bundle& app) {
 	return best ? normalizePng(best->data()) : Bytes();
 }
 
-Result<AppInfo> readAppInfo(Bundle& app, bool withIcon) {
+Result<AppInfo> readAppInfo(Bundle& app, bool withIcon, bool withEmbeddedBundles) {
 	CS_ASSIGN(Value info, app.info());
 	AppInfo a;
 	a.info = std::move(info);
 	const Value& i = a.info;
+	a.bundlePath = app.dir.path();
 	a.bundleId = i["CFBundleIdentifier"].s;
 	a.version = i["CFBundleShortVersionString"].s;
 	a.build = i["CFBundleVersion"].s;
 	a.executable = i["CFBundleExecutable"].s;
 	a.minOS = !i["MinimumOSVersion"].s.empty() ? i["MinimumOSVersion"].s : i["LSMinimumSystemVersion"].s;
 	a.name = !i["CFBundleDisplayName"].s.empty() ? i["CFBundleDisplayName"].s : !i["CFBundleName"].s.empty() ? i["CFBundleName"].s : a.executable;
-	if (Node* exe = app.executable(); exe && !exe->isDir()) {
+	if (a.name.empty()) a.name = app.dir.name;
+	if (Node* exe = app.executable(a.executable); exe && !exe->isDir()) {
 		Status inspected = inspectExecutable(*exe, a);
 		exe->release();
 		if (!inspected.ok()) return fail(exe->path() + ": " + inspected.error);
 	}
 	if (withIcon) a.icon = findIcon(app);
+	if (withEmbeddedBundles) {
+		for (Node* node : app.nested(true)) {
+			Bundle nested(*node);
+			Result<AppInfo> embedded = readAppInfo(nested, false);
+			if (embedded.ok()) a.embeddedBundles.push_back(std::move(embedded.value));
+		}
+	}
 	return a;
 }
 
-Result<AppInfo> readAppInfo(Package& pkg, bool withIcon) {
+Result<AppInfo> readAppInfo(Package& pkg, bool withIcon, bool withEmbeddedBundles) {
 	if (Node* app = pkg.mainBundle()) {
 		Bundle b(*app);
-		return readAppInfo(b, withIcon);
+		return readAppInfo(b, withIcon, withEmbeddedBundles);
 	}
 	
 	Node& f = pkg.root();

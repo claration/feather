@@ -18,6 +18,7 @@ struct Cert {
 };
 
 Result<Cert> parseCert(const Bytes& der);
+Result<std::string> cmsSignerIdentity(const Bytes& data);
 
 bool issuedBy(const Cert& cert, const Cert& issuer);
 

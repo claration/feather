@@ -100,7 +100,8 @@ struct MachOInfo {
 	std::string minOS, sdk;				// e.g. "14.0", "17.4"
 	std::vector<std::string> dylibs;	// LC_LOAD_DYLIB entries
 	std::vector<std::string> rpaths;	// LC_RPATH entries
-	bool signedCode = false;			// LC_CODE_SIGNATURE
+	std::string signerIdentity;		// signer certificate common name, when present
+	Value entitlements;				// entitlements from this slice
 };
 
 

@@ -141,15 +141,13 @@ internal final class AppsViewController: ThemedCollectionViewController {
 	}
 	
 	private func configureDataSource() {
-		let cellRegistration = UICollectionView.CellRegistration<AppCell, AppInfoPresentable> { cell, _, app in
+		let cellRegistration = UICollectionView.CellRegistration<AppCell, NSManagedObjectID> { [weak self] cell, _, objectID in
+			guard let app = self?.app(for: objectID) else { return }
 			cell.configure(using: app)
 		}
 		
-		dataSource = DataSource(collectionView: collectionView) { [weak self] collectionView, indexPath, objectID in
-			guard let self, let app = self.app(for: objectID) else {
-				return UICollectionViewCell()
-			}
-			return collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: app)
+		dataSource = DataSource(collectionView: collectionView) { collectionView, indexPath, objectID in
+			collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: objectID)
 		}
 		
 		let headerRegistration = UICollectionView.SupplementaryRegistration<SectionHeaderView>(
@@ -188,17 +186,18 @@ internal final class AppsViewController: ThemedCollectionViewController {
 		
 		snapshot.appendItems(filteredObjects.map(\.objectID), toSection: .main)
 		dataSource.apply(snapshot, animatingDifferences: animatingDifferences) { [weak self] in
-			self?.collectionView.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
+			guard let self else { return }
+			self.collectionView.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
 				.compactMap { $0 as? SectionHeaderView }
-				.forEach { $0.configure(title: self!.headerTitle) }
+				.forEach { $0.configure(title: self.headerTitle) }
 		}
 	}
 	
 	internal func app(for objectID: NSManagedObjectID) -> AppInfoPresentable? {
-		let context = segmentedControl.selectedSegmentIndex == 0
-			? unsignedFetchedResultsController.managedObjectContext
-			: signedFetchedResultsController.managedObjectContext
-		return (try? context.existingObject(with: objectID)) as? AppInfoPresentable
+		let context = Storage.shared.context
+		let object = context.registeredObject(for: objectID) ?? (try? context.existingObject(with: objectID))
+		guard let object, !object.isDeleted, object.managedObjectContext != nil else { return nil }
+		return object as? AppInfoPresentable
 	}
 }
 
@@ -220,7 +219,9 @@ extension AppsViewController: @preconcurrency NSFetchedResultsControllerDelegate
 		|| (!(segmentedControl.selectedSegmentIndex == 0) && controller == signedFetchedResultsController)
 		
 		if isCurrentController {
-			applySnapshot(animatingDifferences: true)
+			Task { @MainActor [weak self] in
+				self?.applySnapshot(animatingDifferences: true)
+			}
 		}
 	}
 }

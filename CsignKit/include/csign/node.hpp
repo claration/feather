@@ -183,7 +183,7 @@ public:
 		return layout == Contents ? "embedded.provisionprofile" : "embedded.mobileprovision"; 
 	}
 	
-	std::vector<Node*> nested();
+	std::vector<Node*> nested(bool includeResourceBundles = false);
 	
 private:
 	Node* root_;

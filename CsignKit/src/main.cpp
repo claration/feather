@@ -267,7 +267,9 @@ static Status doSign(const Args& a) {
 	return Status();
 }
 
-static Status printBundle(Bundle b, const std::string& indent) {
+static void printSlices(const std::vector<MachOInfo>& slices, const std::string& indent);
+
+static Status printBundle(Bundle b, const AppInfo& info, const std::string& indent, bool embedded = false) {
 	std::cout << indent << (b.dir.parent ? b.dir.path() : b.dir.name) << "  " << b.identifier() << "  " << b.version()
 	<< "  exe=" << b.get("CFBundleExecutable")
 	<< (b.root().find("_CodeSignature/CodeResources") ? "  [signed]" : "  [unsigned]") << "\n";
@@ -279,7 +281,14 @@ static Status printBundle(Bundle b, const std::string& indent) {
 		<< "  expires=" << prof.plist["ExpirationDate"].str() << "\n";
 	}
 	
-	for (Node* n : b.nested()) CS_TRY(printBundle(Bundle(*n), indent + "  "));
+	if (embedded) printSlices(info.slices, indent + "  ");
+	auto child = info.embeddedBundles.begin();
+	for (Node* node : b.nested(true)) {
+		if (child == info.embeddedBundles.end()) break;
+		if (node->path() != child->bundlePath) continue;
+		CS_TRY(printBundle(Bundle(*node), *child, indent + "  ", true));
+		++child;
+	}
 	return Status();
 }
 
@@ -308,12 +317,14 @@ static std::string describe(const Value& v) {
 	}
 }
 
-static void printSlices(const std::vector<MachOInfo>& slices) {
+static void printSlices(const std::vector<MachOInfo>& slices, const std::string& indent) {
 	for (const auto& s : slices) {
-		std::cout << "  " << s.arch << "  " << s.platform << " min " << s.minOS << " sdk " << s.sdk
-		<< (s.signedCode ? "  [signed]" : "  [unsigned]") << "\n";
-		for (const auto& d : s.dylibs) std::cout << "    links   " << d << "\n";
-		for (const auto& r : s.rpaths) std::cout << "    rpath   " << r << "\n";
+		std::cout << indent << s.arch << "  " << s.platform << " min " << s.minOS << " sdk " << s.sdk << "\n";
+		if (!s.signerIdentity.empty()) std::cout << indent << "  signer  " << s.signerIdentity << "\n";
+		for (const auto& kv : s.entitlements.m)
+			std::cout << indent << "  entitlement " << kv.first << " = " << describe(kv.second) << "\n";
+		for (const auto& d : s.dylibs) std::cout << indent << "  links   " << d << "\n";
+		for (const auto& r : s.rpaths) std::cout << indent << "  rpath   " << r << "\n";
 	}
 }
 
@@ -324,9 +335,7 @@ static Status doInfo(const Args& a) {
 	Node* app = pkg.mainBundle();
 	if (!app) {
 		std::cout << pkg.root().name << ": " << (info.slices.empty() ? "not a bundle or Mach-O file" : "Mach-O binary") << "\n";
-		printSlices(info.slices);
-		if (info.entitlements.type == Value::Dict)
-			for (const auto& kv : info.entitlements.m) std::cout << "  entitlement " << kv.first << " = " << describe(kv.second) << "\n";
+		printSlices(info.slices, "  ");
 		return Status();
 	}
 	
@@ -338,14 +347,10 @@ static Status doInfo(const Args& a) {
 	<< "icon:        " << (info.icon.empty() ? "none found" : std::to_string(info.icon.size()) + " bytes PNG") << "\n";
 	
 	std::cout << "architectures:\n";
-	printSlices(info.slices);
-	if (info.entitlements.type == Value::Dict) {
-		std::cout << "entitlements:\n";
-		for (const auto& kv : info.entitlements.m) std::cout << "  " << kv.first << " = " << describe(kv.second) << "\n";
-	}
+	printSlices(info.slices, "  ");
 	
 	std::cout << "bundles:\n";
-	CS_TRY(printBundle(Bundle(*app), "  "));
+	CS_TRY(printBundle(Bundle(*app), info, "  "));
 	if (!a.saveIcon.empty()) {
 		if (info.icon.empty()) return fail("no loose icon PNG found (it may only exist in Assets.car)");
 		CS_TRY(writeFile(a.saveIcon, info.icon));

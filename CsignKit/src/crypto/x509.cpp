@@ -43,7 +43,7 @@ bool signatureHash(const std::string& oid, crypto::Hash& hash) {
 	return false;
 }
 
-std::string firstOrganizationalUnit(const der::Tlv& name) {
+std::string nameAttribute(const der::Tlv& name, const char* attributeOid) {
 	der::Reader rdns(name);
 	while (!rdns.empty()) {
 		Result<der::Tlv> rdn = rdns.next(der::SET);
@@ -61,12 +61,42 @@ std::string firstOrganizationalUnit(const der::Tlv& name) {
 			der::Reader fields(attribute.value);
 			Result<der::Tlv> oid = fields.next(der::OBJECT_ID);
 			Result<der::Tlv> value = fields.next();
-			if (oid.ok() && value.ok() && oid.value.oid() == "2.5.4.11") {
+			if (oid.ok() && value.ok() && oid.value.oid() == attributeOid) {
 				return std::string(value.value.body, value.value.body + value.value.bodyLen);
 			}
 		}
 	}
 	return "";
+}
+
+Result<Bytes> subjectKeyIdentifier(const Cert& cert) {
+	CS_ASSIGN(der::Tlv tbs, der::Reader(cert.tbs).next(der::SEQUENCE));
+	der::Reader fields(tbs);
+	if (fields.peek() == der::CONTEXT_0) {
+		CS_TRY(fields.next());
+	}
+	for (unsigned i = 0; i < 6; i++) {
+		CS_TRY(fields.next());
+	}
+	while (!fields.empty()) {
+		CS_ASSIGN(der::Tlv field, fields.next());
+		if (field.tag != 0xa3) continue;  // [3] EXPLICIT Extensions
+		CS_ASSIGN(der::Tlv sequence, der::Reader(field).next(der::SEQUENCE));
+		der::Reader extensions(sequence);
+		while (!extensions.empty()) {
+			CS_ASSIGN(der::Tlv extension, extensions.next(der::SEQUENCE));
+			der::Reader entry(extension);
+			CS_ASSIGN(der::Tlv oid, entry.next(der::OBJECT_ID));
+			if (oid.oid() != "2.5.29.14") continue;
+			if (entry.peek() == 0x01) {
+				CS_TRY(entry.next());
+			}
+			CS_ASSIGN(der::Tlv wrapped, entry.next(der::OCTET_STRING));
+			CS_ASSIGN(der::Tlv identifier, der::Reader(wrapped).next(der::OCTET_STRING));
+			return identifier.bytes();
+		}
+	}
+	return Bytes();
 }
 
 Result<Bytes> utcTime(std::time_t t) {
@@ -132,8 +162,65 @@ Result<Cert> parseCert(const Bytes& data) {
 	out.signature.assign(signature.body + 1, signature.body + signature.bodyLen);
 	out.signatureAlgorithm = signatureOid.oid();
 	out.keyAlgorithm = keyOid.oid();
-	out.teamId = firstOrganizationalUnit(subject);
+	out.teamId = nameAttribute(subject, "2.5.4.11");
 	return out;
+}
+
+Result<std::string> cmsSignerIdentity(const Bytes& data) {
+	if (data.empty()) return std::string();
+	der::Reader top(data);
+	CS_ASSIGN(der::Tlv contentInfo, top.next(der::SEQUENCE));
+	der::Reader content(contentInfo);
+	CS_ASSIGN(der::Tlv contentType, content.next(der::OBJECT_ID));
+	if (contentType.oid() != ID_SIGNED_DATA) return fail("CMS content is not SignedData");
+	CS_ASSIGN(der::Tlv wrapped, content.next(der::CONTEXT_0));
+	CS_ASSIGN(der::Tlv signedData, der::Reader(wrapped).next(der::SEQUENCE));
+	der::Reader fields(signedData);
+	CS_TRY(fields.next(der::INTEGER));
+	CS_TRY(fields.next(der::SET));
+	CS_TRY(fields.next(der::SEQUENCE));
+	if (fields.peek() != der::CONTEXT_0) return std::string();
+	CS_ASSIGN(der::Tlv certificates, fields.next(der::CONTEXT_0));
+	if (fields.peek() == der::CONTEXT_1) {
+		CS_TRY(fields.next());
+	}
+	CS_ASSIGN(der::Tlv signers, fields.next(der::SET));
+	der::Reader signerInfos(signers);
+	while (!signerInfos.empty()) {
+		CS_ASSIGN(der::Tlv signerInfo, signerInfos.next(der::SEQUENCE));
+		der::Reader signer(signerInfo);
+		CS_TRY(signer.next(der::INTEGER));
+		CS_ASSIGN(der::Tlv identifier, signer.next());
+		Bytes issuerBytes, serialBytes, keyId;
+		if (identifier.tag == der::SEQUENCE) {
+			der::Reader id(identifier);
+			CS_ASSIGN(der::Tlv issuer, id.next(der::SEQUENCE));
+			CS_ASSIGN(der::Tlv serial, id.next(der::INTEGER));
+			issuerBytes = issuer.raw();
+			serialBytes = serial.raw();
+		} else if (identifier.tag == 0x80 && identifier.bodyLen) {
+			keyId = identifier.bytes();  // [0] IMPLICIT SubjectKeyIdentifier
+		} else {
+			continue;
+		}
+		der::Reader certs(certificates);
+		while (!certs.empty()) {
+			CS_ASSIGN(der::Tlv certificate, certs.next());
+			if (certificate.tag != der::SEQUENCE) continue;
+			Result<Cert> cert = parseCert(certificate.raw());
+			if (!cert.ok()) continue;
+			if (keyId.empty()) {
+				if (cert.value.issuer != issuerBytes || cert.value.serial != serialBytes) continue;
+			} else {
+				Result<Bytes> id = subjectKeyIdentifier(cert.value);
+				if (!id.ok() || id.value != keyId) continue;
+			}
+			CS_ASSIGN(der::Tlv subject, der::Reader(cert.value.subject).next(der::SEQUENCE));
+			std::string name = nameAttribute(subject, "2.5.4.3");
+			return name.empty() ? cert.value.teamId : name;
+		}
+	}
+	return std::string();
 }
 
 bool issuedBy(const Cert& cert, const Cert& issuer) {

@@ -9,18 +9,28 @@ import UIKit
 import CsignKit
 
 internal final class AppViewController: ThemedTableViewController {
-	internal let app: AppInfoPresentable
+	private let app: AppInfoPresentable?
 	private var ipa: csign.AppInfo?
 	private var appInfoTask: Task<Void, Never>?
 
 	private var sliceSections: Range<Int> {
-		2..<(2 + (ipa?.slices.count ?? 0))
+		let firstSlice = app == nil ? 1 : 2
+		return firstSlice..<(firstSlice + (ipa?.slices.count ?? 0))
 	}
+
+	private var embeddedBundleCount: Int { ipa?.embeddedBundles.count ?? 0 }
+	private var filesSection: Int { sliceSections.upperBound + (embeddedBundleCount > 0 ? 1 : 0) }
 	
 	// MARK: Setup
 	
 	internal init(app: AppInfoPresentable) {
 		self.app = app
+		super.init()
+	}
+
+	private init(embeddedBundle: csign.AppInfo) {
+		self.app = nil
+		self.ipa = embeddedBundle
 		super.init()
 	}
 
@@ -31,18 +41,23 @@ internal final class AppViewController: ThemedTableViewController {
 	internal override func viewDidLoad() {
 		super.viewDidLoad()
 		
-		self.title = app.name ?? "???"
 		self.navigationItem.largeTitleDisplayMode = .never
+		guard let app else {
+			self.title = ipa.map { String($0.name) }
+			return
+		}
+
+		self.title = app.name ?? "???"
 		self.navigationItem.rightBarButtonItem = UIBarButtonItem.init(
 			barButtonSystemItem: .close, 
 			target: self, 
 			action: #selector(closeSheet)
 		)
 		
-		loadAppInfo()
+		loadAppInfo(for: app)
 	}
 
-	private func loadAppInfo() {
+	private func loadAppInfo(for app: AppInfoPresentable) {
 		guard let fileURL = Storage.shared.getAppDirectory(for: app) else { return }
 
 		let indicator = UIActivityIndicatorView(style: .medium)
@@ -52,7 +67,7 @@ internal final class AppViewController: ThemedTableViewController {
 		appInfoTask = Task.detached(priority: .userInitiated) { [weak self] in
 			guard !Task.isCancelled else { return }
 
-			let info = try? csign.readAppInfo(at: fileURL)
+			let info = try? csign.readAppInfo(at: fileURL, withEmbeddedBundles: true)
 			await self?.finishLoadingAppInfo(info)
 		}
 	}
@@ -72,15 +87,16 @@ extension AppViewController {
 	// MARK: Overrides
 	
 	internal override func numberOfSections(in tableView: UITableView) -> Int {
-		sliceSections.upperBound + 1
+		filesSection + (app == nil ? 0 : 1)
 	}
 	
 	internal override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
 		switch section {
 		case 0: 3
-		case 1: 1
 		case sliceSections: 6
-		case sliceSections.upperBound: 1
+		case 1 where app != nil: 1
+		case filesSection where app != nil: 1
+		case sliceSections.upperBound: embeddedBundleCount
 		default: 0
 		}
 	}
@@ -110,9 +126,9 @@ extension AppViewController {
 		case (0, 2):
 			content.text = "Bundle Identifier"
 			content.secondaryText = ipa.map { String($0.bundleId) }
-		case (1, 0):
+		case (1, 0) where app != nil:
 			content.text = "Date Added"
-			content.secondaryText = app.date?.mediumFormatted
+			content.secondaryText = app?.date?.mediumFormatted
 		case (sliceSections, 5):
 			content.text = "Entitlements"
 			cell.selectionStyle = .default
@@ -130,19 +146,27 @@ extension AppViewController {
 					content.text = "SDK Version Built with"
 					content.secondaryText = String(slice.sdk)
 				case 3:
-					content.text = "Signed"
-					content.secondaryText = slice.signedCode ? "Yes" : "No"
+					content.text = "Signer Identity"
+					let signer = String(slice.signerIdentity)
+					content.secondaryText = signer.isEmpty ? "None" : signer
 				case 4:
 					content.text = "Dylibs"
 					content.secondaryText = String(slice.dylibs.count)
 				default: break
 				}
 			}
-		case (sliceSections.upperBound, 0):
+		case (filesSection, 0) where app != nil:
 			cell.selectionStyle = .default
 			content.text = "Open in Files"
 			content.textProperties.color = .tintColor
 			content.image = .init(systemName: "folder")
+		case (sliceSections.upperBound, let row):
+			if let bundle = ipa?.embeddedBundles[row] {
+				content.text = String(bundle.name)
+				content.secondaryText = (String(bundle.bundlePath) as NSString) as String
+				cell.selectionStyle = .default
+				cell.accessoryType = .disclosureIndicator
+			}
 		default: break
 		}
 		
@@ -159,12 +183,18 @@ extension AppViewController {
 				self.navigationController?.pushViewController(controller, animated: true)
 			}
 		case (sliceSections, 5):
-			if let ipa {
-				let controller = PlistValueViewController(title: "Entitlements", value: ipa.entitlements)
+			if let slice = executableSlice(in: indexPath.section) {
+				let controller = PlistValueViewController(title: "Entitlements", value: slice.entitlements)
 				self.navigationController?.pushViewController(controller, animated: true)
 			}
-		case (sliceSections.upperBound, 0):
-			UIApplication.shared.open(Storage.shared.getUuidDirectory(for: app)!.toSharedDocumentsURL()!)
+		case (filesSection, 0) where app != nil:
+			if let app, let url = Storage.shared.getUuidDirectory(for: app)?.toSharedDocumentsURL() {
+				UIApplication.shared.open(url)
+			}
+		case (sliceSections.upperBound, let row):
+			if let bundle = ipa?.embeddedBundles[row] {
+				self.navigationController?.pushViewController(AppViewController(embeddedBundle: bundle), animated: true)
+			}
 		default: break
 		}
 		
@@ -175,6 +205,7 @@ extension AppViewController {
 		switch section {
 		case 0: "Info"
 		case sliceSections: executableSlice(in: section).map { String($0.arch) }
+		case sliceSections.upperBound where embeddedBundleCount > 0: "Embedded Bundles"
 		default: nil
 		}
 	}
