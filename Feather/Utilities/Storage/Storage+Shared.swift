@@ -19,7 +19,7 @@ extension Storage {
 		
 		try FileManager.default.removeItem(at: appDirectory)		
 		
-		try deleteSourceMetadata(for: app.uuid)
+//		try deleteSourceMetadata(for: app.uuid)
 		
 		if let app = app as? NSManagedObject {
 			context.delete(app)
@@ -38,6 +38,7 @@ extension Storage {
 	
 	internal func getUuidDirectory(for app: AppInfoPresentable) -> URL? {
 		guard let uuid = app.uuid else { return nil }
+		
 		return app.isSigned
 			? FileManager.default.signed(uuid)
 			: FileManager.default.unsigned(uuid)

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace csign {
@@ -11,7 +12,16 @@ using Bytes = std::vector<uint8_t>;
 
 class Value {
 public:
-	enum Type { Null, Bool, Int, Real, String, Data, Date, Array, Dict };
+	enum class Type : unsigned { Null, Bool, Int, Real, String, Data, Date, Array, Dict };
+	static constexpr Type Null = Type::Null;
+	static constexpr Type Bool = Type::Bool;
+	static constexpr Type Int = Type::Int;
+	static constexpr Type Real = Type::Real;
+	static constexpr Type String = Type::String;
+	static constexpr Type Data = Type::Data;
+	static constexpr Type Date = Type::Date;
+	static constexpr Type Array = Type::Array;
+	static constexpr Type Dict = Type::Dict;
 	
 	Type type = Null;
 	int64_t i = 0;	// Bool, Int
@@ -57,6 +67,10 @@ public:
 	const Value* get(const std::string& k) const { 
 		auto it = m.find(k); 
 		return it == m.end() ? nullptr : &it->second; 
+	}
+
+	std::vector<std::pair<std::string, Value>> dictionaryEntries() const {
+		return {m.begin(), m.end()};
 	}
 	
 	void push(Value v) { 

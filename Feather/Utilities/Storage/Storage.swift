@@ -8,78 +8,111 @@
 import CoreData
 import Foundation
 
-// MARK: - Storage
 @MainActor
-final class Storage: ObservableObject {
-	static let shared = Storage()
-	let container: NSPersistentContainer
+internal final class Storage {
+	internal static let shared = Storage()
+	private let container: NSPersistentContainer
 	
-	private let _name: String = "Feather"
+	internal var context: NSManagedObjectContext {
+		container.viewContext
+	}
+	
+	// MARK: Setup
 
-	init() {
-		container = NSPersistentContainer(name: _name)
+	private init() {
+		container = NSPersistentContainer(name: Bundle.main.name)
 		container.persistentStoreDescriptions.first?.shouldMigrateStoreAutomatically = true
 		container.persistentStoreDescriptions.first?.shouldInferMappingModelAutomatically = true
-
 		_loadPersistentStoreAggressively()
 		container.viewContext.automaticallyMergesChangesFromParent = true
 		container.viewContext.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
 	}
-
-	var context: NSManagedObjectContext {
-		container.viewContext
-	}
 	
-	func saveContext() {
-		DispatchQueue.main.async {
-			if self.context.hasChanges {
-				try? self.context.save()
+	private func _loadPersistentStoreAggressively() {
+			container.loadPersistentStores { description, error in
+//				if error != nil {
+//					self._destroyStore(at: description.url)
+//					self.container.loadPersistentStores { _, error in
+//						if let error {
+//							fatalError("Core Data unrecoverable: \(error)")
+//						}
+//					}
+//				}
 			}
 		}
+	
+	internal func saveChanges() throws {
+		try context.save()
 	}
+	
+	
+	
 	
 	func clearContext<T: NSManagedObject>(request: NSFetchRequest<T>) {
 		let deleteRequest = NSBatchDeleteRequest(fetchRequest: (request as? NSFetchRequest<NSFetchRequestResult>)!)
 		_ = try? context.execute(deleteRequest)
 	}
 	
-	func countContent<T: NSManagedObject>(for type: T.Type) -> String {
+	internal func countContent<T: NSManagedObject>(for type: T.Type) -> String {
 		let request = T.fetchRequest()
 		return "\((try? context.count(for: request)) ?? 0)"
 	}
+}
 
-	private func _loadPersistentStoreAggressively() {
-		container.loadPersistentStores { description, error in
-			if error != nil {
-				self._destroyStore(at: description.url)
-				self.container.loadPersistentStores { _, error in
-					if let error {
-						fatalError("Core Data unrecoverable: \(error)")
-					}
-				}
-			}
-		}
-	}
-
-	private func _destroyStore(at url: URL?) {
-		guard let url else { return }
-
-		let base = url.deletingPathExtension()
-		let fm = FileManager.default
-
-		let files = [
-			base.appendingPathExtension("sqlite"),
-			base.appendingPathExtension("sqlite-wal"),
-			base.appendingPathExtension("sqlite-shm")
+extension Storage {
+	
+	// MARK: Controllers
+	
+	internal func makeFetchedResultsController<T: NSManagedObject, Value>(
+		for type: T.Type,
+		key: KeyPath<T, Value>,
+		delegate: NSFetchedResultsControllerDelegate?
+	) -> NSFetchedResultsController<T> {
+		let request = T.fetchRequest() as! NSFetchRequest<T>
+		let sortKey = NSExpression(forKeyPath: key).keyPath
+		
+		let isString = Value.self == String.self || Value.self == String?.self
+		request.sortDescriptors = [
+			isString
+				? NSSortDescriptor(key: sortKey, ascending: true, selector: #selector(NSString.localizedCaseInsensitiveCompare(_:)))
+				: NSSortDescriptor(key: sortKey, ascending: false)
 		]
 
-		for file in files {
-			try? fm.removeItem(at: file)
+		let controller = NSFetchedResultsController(fetchRequest: request, managedObjectContext: context, sectionNameKeyPath: nil, cacheName: nil)
+		controller.delegate = delegate
+		try? controller.performFetch()
+		return controller
+	}
+}
+
+// MARK: Errors
+
+internal enum StorageError: Error, LocalizedError {
+	case sourceAlreadyExists
+	case appAlreadyExists
+	case appDoesntExist
+	case appInvalid
+	case appUnreadable(String)
+	case batchImportFailed([URL])
+
+	internal var errorDescription: String? {
+		switch self {
+		case .sourceAlreadyExists:
+			return "This source has already been added."
+		case .appAlreadyExists:
+			return "This app has already been added."
+		case .appDoesntExist:
+			return "This app does not exist."
+		case .appInvalid:
+			return "This app has invalid metadata."
+		case .appUnreadable(let reason):
+			return "This app could not be read: \(reason)"
+		case .batchImportFailed(let urls):
+			let list = urls.map { 
+				"• \($0.absoluteString)" 
+			}.joined(separator: "\n")
+			
+			return "The following sources could not be added:\n\n\(list)"
 		}
-		
-		try? FileManager.default.removeFileIfNeeded(at: FileManager.default.signed)
-		try? FileManager.default.removeFileIfNeeded(at: FileManager.default.unsigned)
-		try? FileManager.default.removeFileIfNeeded(at: FileManager.default.certificates)
-		UserDefaults.standard.set(0, forKey: "feather.selectedCert")
 	}
 }

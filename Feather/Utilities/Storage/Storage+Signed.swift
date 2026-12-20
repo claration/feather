@@ -13,7 +13,7 @@ extension Storage {
 		fileURL ipaURL: URL,
 		certificate: CertificatePair? = nil,
 	) throws {
-		let ipaInfo = try readAppInfo(at: ipaURL)
+		let ipaInfo = try csign.readAppInfo(at: ipaURL)
 		
 		let identifier = String(ipaInfo.bundleId)
 		let name = String(ipaInfo.name)

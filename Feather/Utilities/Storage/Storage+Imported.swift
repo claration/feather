@@ -9,27 +9,9 @@ import Foundation
 import CoreData
 import CsignKit
 
-#warning("TODO: move")
-
-extension Storage {
-	internal func readAppInfo(at url: URL) throws -> csign.AppInfo {
-		var ipa = csign.Package.open(std.string(url.relativePath))
-		guard ipa.ok() else {
-			throw StorageError.appUnreadable(String(ipa.error))
-		}
-		
-		let info = csign.readAppInfo(&ipa.value)
-		guard info.ok() else {
-			throw StorageError.appUnreadable(String(info.error))
-		}
-		
-		return info.value
-	}
-}
-
 extension Storage {
 	internal func addImported(fileURL ipaURL: URL) throws {
-		let ipaInfo = try readAppInfo(at: ipaURL)
+		let ipaInfo = try csign.readAppInfo(at: ipaURL)
 		
 		let identifier = String(ipaInfo.bundleId)
 		let name = String(ipaInfo.name)
