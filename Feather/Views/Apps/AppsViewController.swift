@@ -133,12 +133,12 @@ internal final class AppsViewController: ThemedCollectionViewController {
 			if let indicator = loadingBarButtonItem.customView as? UIActivityIndicatorView {
 				indicator.startAnimating()
 			}
-			navigationItem.rightBarButtonItem = loadingBarButtonItem
+			self.navigationItem.rightBarButtonItem = loadingBarButtonItem
 		case .idle, .failed:
 			if let indicator = loadingBarButtonItem.customView as? UIActivityIndicatorView {
 				indicator.stopAnimating()
 			}
-			navigationItem.rightBarButtonItem = addBarButtonItem
+			self.navigationItem.rightBarButtonItem = addBarButtonItem
 		}
 	}
 	
