@@ -114,12 +114,14 @@ internal final class AppsViewController: ThemedCollectionViewController {
 	private func observeURLDownload() {
 		Task { @MainActor [weak self] in
 			guard let self else { return }
+			
 			let token = await DownloadTaskManager.shared.observe(uniqueID: Self.reuseIdentifier) { [weak self] _, status in
 				Task { @MainActor [weak self] in
 					guard let self else { return }
 					self.updateRightBarButton(for: status)
 				}
 			}
+			
 			self.downloadObserverToken = token
 		}
 	}
@@ -270,7 +272,10 @@ extension AppsViewController {
 				do {
 					self.present(
 						UINavigationController(
-							rootViewController: try AppViewController(app: app, info: self.cachedInfo[objectID])
+							rootViewController: try AppViewController(
+								app: app, 
+								info: self.cachedInfo[objectID]
+							)
 						),
 						animated: true
 					)

@@ -67,7 +67,7 @@ internal final class AppViewController: ThemedTableViewController {
 		super.viewDidLoad()
 
 		configureIconHeader()
-		self.title = app.name ?? "???"
+		self.title = app?.name ?? String(ipa.name)
 		self.navigationItem.largeTitleDisplayMode = .never
 		self.navigationItem.rightBarButtonItem = UIBarButtonItem.init(
 			barButtonSystemItem: .close, 
