@@ -30,27 +30,12 @@ internal final class AppViewController: ThemedTableViewController {
 	
 	// MARK: Setup
 	
-	internal init(app: AppInfoPresentable, info: csign.AppInfo? = nil) throws {
+	internal init(app: AppInfoPresentable, info: csign.AppInfo) throws {
 		self.app = app
-		let icon = Storage.shared.savedIcon(for: app)
-		
-		if let info {
-			self.ipa = info
-		} else {
-			guard let url = Storage.shared.getAppDirectory(for: app) else {
-				throw StorageError.appDoesntExist 
-			}
-			
-			self.ipa = try csign.readAppInfo(
-				at: url, 
-				withIcon: icon == nil,
-				withEmbeddedBundles: true
-			)
-		}
-		
+		self.ipa = info
 		super.init()
 
-		if let icon {
+		if let icon = Storage.shared.savedIcon(for: app) {
 			iconImageView.image = icon
 		} else if let image = UIImage(data: Data(ipa.icon)) {
 			iconImageView.image = image

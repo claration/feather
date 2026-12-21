@@ -255,8 +255,9 @@ extension AppsViewController {
 		point: CGPoint
 	) -> UIContextMenuConfiguration? {
 		guard 
-			let objectID = dataSource.itemIdentifier(for: indexPath),
-			let app = app(for: objectID) 
+			let id = dataSource.itemIdentifier(for: indexPath),
+			let app = app(for: id),
+			let info = cachedInfo[id]
 		else {
 			return nil
 		}
@@ -274,7 +275,7 @@ extension AppsViewController {
 						UINavigationController(
 							rootViewController: try AppViewController(
 								app: app, 
-								info: self.cachedInfo[objectID]
+								info: info
 							)
 						),
 						animated: true
@@ -305,12 +306,13 @@ extension AppsViewController {
 		
 		guard 
 			let id = dataSource.itemIdentifier(for: indexPath), 
-			let app = app(for: id) 
+			let app = app(for: id),
+			let info = cachedInfo[id]
 		else { 
 			return 
 		}
 		
-		let controller = SigningViewController(app: app)
+		let controller = SigningViewController(app: app, info: info)
 		let nc = UINavigationController(rootViewController: controller)
 		nc.modalPresentationStyle = .pageSheet
 

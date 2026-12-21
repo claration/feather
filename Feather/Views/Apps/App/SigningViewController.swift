@@ -53,7 +53,7 @@ internal final class SigningViewController: UIViewController {
 	
 	// MARK: Setup
 	
-	internal init(app: AppInfoPresentable) {
+	internal init(app: AppInfoPresentable, info: csign.AppInfo) {
 		self.app = app
 		super.init(nibName: nil, bundle: nil)
 	}
