@@ -7,6 +7,7 @@
 
 import UIKit
 import CoreData
+import CsignKit
 
 internal final class AppsViewController: ThemedCollectionViewController {
 	internal static let reuseIdentifier = String(describing: AppsViewController.self)
@@ -28,6 +29,7 @@ internal final class AppsViewController: ThemedCollectionViewController {
 	private typealias Snapshot = NSDiffableDataSourceSnapshot<Section, NSManagedObjectID>
 	
 	private var dataSource: DataSource!
+	private var cachedInfo: [NSManagedObjectID: csign.AppInfo] = [:]
 	private var downloadObserverToken: UUID?
 	
 	private var isSearching: Bool {
@@ -106,8 +108,6 @@ internal final class AppsViewController: ThemedCollectionViewController {
 		
 		configureDataSource()
 		observeURLDownload()
-		try? unsignedFetchedResultsController.performFetch()
-		try? signedFetchedResultsController.performFetch()
 		applySnapshot(animatingDifferences: false)
 	}
 
@@ -142,7 +142,13 @@ internal final class AppsViewController: ThemedCollectionViewController {
 	
 	private func configureDataSource() {
 		let cellRegistration = UICollectionView.CellRegistration<AppCell, NSManagedObjectID> { [weak self] cell, _, objectID in
-			guard let app = self?.app(for: objectID) else { return }
+			guard 
+				let self, 
+				let app = self.app(for: objectID) 
+			else { 
+				return 
+			}
+			
 			cell.configure(using: app)
 		}
 		
@@ -195,8 +201,17 @@ internal final class AppsViewController: ThemedCollectionViewController {
 	
 	internal func app(for objectID: NSManagedObjectID) -> AppInfoPresentable? {
 		let context = Storage.shared.context
-		let object = context.registeredObject(for: objectID) ?? (try? context.existingObject(with: objectID))
-		guard let object, !object.isDeleted, object.managedObjectContext != nil else { return nil }
+		let object = context.registeredObject(for: objectID) 
+		?? (try? context.existingObject(with: objectID))
+		
+		guard 
+			let object, 
+			!object.isDeleted, 
+			object.managedObjectContext != nil 
+		else { 
+			return nil 
+		}
+		
 		return object as? AppInfoPresentable
 	}
 }
@@ -213,9 +228,11 @@ extension AppsViewController: UISearchResultsUpdating {
 extension AppsViewController: @preconcurrency NSFetchedResultsControllerDelegate {
 	
 	// MARK: NSFetchedResultsControllerDelegate
-	
+
 	internal func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
-		let isCurrentController = (segmentedControl.selectedSegmentIndex == 0  && controller == unsignedFetchedResultsController) 
+		cachedInfo.removeAll()
+		let isCurrentController = (segmentedControl.selectedSegmentIndex == 0 
+		&& controller == unsignedFetchedResultsController) 
 		|| (!(segmentedControl.selectedSegmentIndex == 0) && controller == signedFetchedResultsController)
 		
 		if isCurrentController {
@@ -248,8 +265,22 @@ extension AppsViewController {
 				title: "Get Info",
 				image: UIImage(systemName: "info.circle")
 			) { _ in
-				let nc = UINavigationController(rootViewController: AppViewController(app: app))
-				self?.present(nc, animated: true)
+				guard let self else { return }
+				
+				do {
+					self.present(
+						UINavigationController(
+							rootViewController: try AppViewController(app: app, info: self.cachedInfo[objectID])
+						),
+						animated: true
+					)
+				} catch {
+					UIAlertController.showAlert(
+						title: "Unable to open app", 
+						message: error.localizedDescription, 
+						on: self
+					)
+				}
 			}
 			
 			let deleteAction = UIAction(
@@ -268,13 +299,14 @@ extension AppsViewController {
 		collectionView.deselectItem(at: indexPath, animated: true)
 		
 		guard 
-			let objectID = dataSource.itemIdentifier(for: indexPath),
-			let app = app(for: objectID) 
-		else {
-			return
+			let id = dataSource.itemIdentifier(for: indexPath), 
+			let app = app(for: id) 
+		else { 
+			return 
 		}
-
-		let nc = UINavigationController(rootViewController: SigningViewController(app: app))
+		
+		let controller = SigningViewController(app: app)
+		let nc = UINavigationController(rootViewController: controller)
 		nc.modalPresentationStyle = .pageSheet
 
 		if let s = nc.sheetPresentationController {
@@ -283,7 +315,7 @@ extension AppsViewController {
 			s.prefersGrabberVisible = true
 			s.prefersScrollingExpandsWhenScrolledToEdge = false
 		}
-		
+
 		self.present(nc, animated: true)
 	}
 }

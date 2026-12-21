@@ -6,16 +6,16 @@
 //
 
 import UIKit
-import CsignKit
 
 internal final class SigningViewController: UIViewController {
 	internal let app: AppInfoPresentable
-	internal var ipa: csign.AppInfo = .init()
+	private var icon: UIImage?
 	
 	private var isExpanded = false
 	
 	private enum ButtonStyle { case filled, gray }
 	private var secondaryButtons: [UIButton] = []
+	private lazy var primaryButton = makeButton(app.name.map { "Sign \($0)" } ?? "Sign", style: .filled, action: #selector(primaryTapped))
 	
 	private let stackView: UIStackView = {
 		let v = UIStackView()
@@ -30,7 +30,6 @@ internal final class SigningViewController: UIViewController {
 		v.delegate = self
 		v.register(TableCell.self, forCellReuseIdentifier: TableCell.reuseIdentifier)
 		v.register(IconCell.self, forCellReuseIdentifier: IconCell.reuseIdentifier)
-		v.alpha = 0
 		v.isHidden = true
 		return v
 	}()
@@ -56,20 +55,9 @@ internal final class SigningViewController: UIViewController {
 	
 	internal init(app: AppInfoPresentable) {
 		self.app = app
-		
-		if let fileURL = Storage.shared.getAppDirectory(for: app) {
-			var ipa = csign.Package.open(std.string(fileURL.relativePath))
-			if !ipa.ok() { self.ipa = csign.AppInfo.init() }
-			let ipaInfo = csign.readAppInfo(&ipa.value)
-			if !ipaInfo.ok() { self.ipa = csign.AppInfo.init() }
-			self.ipa = ipaInfo.value
-		} else {
-			self.ipa = csign.AppInfo.init()
-		}
-		
 		super.init(nibName: nil, bundle: nil)
 	}
-	
+
 	@available(*, unavailable)
 	internal required init?(coder: NSCoder) {
 		fatalError("init(coder:) has not been implemented")
@@ -78,6 +66,11 @@ internal final class SigningViewController: UIViewController {
 	internal override func viewDidLoad() {
 		super.viewDidLoad()
 		self.view.backgroundColor = .systemGroupedBackground
+		Task { [weak self, app] in
+			let icon = await Storage.shared.appIcon(for: app)
+			self?.icon = icon
+			self?.tableView.reloadData()
+		}
 		
 		self.navigationItem.titleView = headerIconView
 		self.navigationItem.largeTitleDisplayMode = .never
@@ -92,9 +85,7 @@ internal final class SigningViewController: UIViewController {
 			self.view.addSubview($0)
 		}
 		
-		stackView.addArrangedSubview(
-			makeButton("Sign \(String(ipa.name))", style: .filled, action: #selector(primaryTapped))
-		)
+		stackView.addArrangedSubview(primaryButton)
 
 		secondaryButtons.forEach { stackView.addArrangedSubview($0) }
 		
@@ -115,7 +106,7 @@ internal final class SigningViewController: UIViewController {
 			compactTableBottom,
 		])
 	}
-	
+
 	internal override func viewWillAppear(_ animated: Bool) {
 		super.viewWillAppear(animated)
 		self.navigationController?.setNavigationBarHidden(!isExpanded, animated: false)
@@ -147,14 +138,12 @@ internal final class SigningViewController: UIViewController {
 		guard !isExpanded else { return }
 		isExpanded = true
 		
-		tableView.isHidden = false
-		
 		compactButtonsTop.isActive = false
 		compactTableBottom.isActive = false
 		expandedButtonsBottom.isActive = true
 		expandedTableBottom.isActive = true
 		
-		self.navigationController?.setNavigationBarHidden(false, animated: true)
+		self.navigationController?.setNavigationBarHidden(false, animated: false)
 		
 		if let sheet = self.navigationController?.sheetPresentationController {
 			sheet.animateChanges {
@@ -166,20 +155,8 @@ internal final class SigningViewController: UIViewController {
 			}
 		}
 		
-		UIView.animate(
-			withDuration: 0.45,
-			delay: 0,
-			usingSpringWithDamping: 0.9,
-			initialSpringVelocity: 0,
-			options: [.beginFromCurrentState]
-		) {
-			self.tableView.alpha = 1
-			self.secondaryButtons.forEach {
-				$0.isHidden = true
-				$0.alpha = 0
-			}
-			self.view.layoutIfNeeded()
-		}
+		secondaryButtons.forEach { $0.isHidden = true }
+		tableView.isHidden = false
 	}
 }
 
@@ -248,7 +225,7 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 		case (0, 0):
 			if let iconCell = cell as? IconCell {
 				iconCell.configure(
-					image: nil,
+					image: icon,
 					title: nil
 				)
 			}
@@ -259,13 +236,13 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 			switch (indexPath.section, indexPath.row) {
 			case (0, 1):
 				content.text = "Name"
-				content.secondaryText = String(ipa.name)
+				content.secondaryText = app.name
 			case (0, 2):
 				content.text = "Identifier"
-				content.secondaryText = String(ipa.bundleId)
+				content.secondaryText = app.identifier
 			case (0, 3):
 				content.text = "Version"
-				content.secondaryText = String(ipa.version)
+				content.secondaryText = app.version
 			case (1, 0):
 				content.text = "Signing"
 			case (2, 0):

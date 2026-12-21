@@ -36,11 +36,7 @@ internal final class SourceCell: UICollectionViewCell {
 
 	private let iconImageView: BorderedImageView = {
 		let v = BorderedImageView()
-		if #available(iOS 26, *) {
-			v.layer.cornerRadius = SourceCell.iconSize * 0.2677
-		} else {
-			v.layer.cornerRadius = SourceCell.iconSize * 0.2337
-		}
+		v.layer.cornerRadius = SourceCell.iconSize.appIconCornerRadius
 		return v
 	}()
 

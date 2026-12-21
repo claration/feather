@@ -15,11 +15,7 @@ internal final class IconCell: UITableViewCell {
 
 	private let iconImageView: BorderedImageView = {
 		let v = BorderedImageView()
-		if #available(iOS 26, *) {
-			v.layer.cornerRadius = IconCell.iconSize * 0.2677
-		} else {
-			v.layer.cornerRadius = IconCell.iconSize * 0.2337
-		}
+		v.layer.cornerRadius = IconCell.iconSize.appIconCornerRadius
 		return v
 	}()
 

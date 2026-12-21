@@ -9,76 +9,85 @@ import UIKit
 import CsignKit
 
 internal final class AppViewController: ThemedTableViewController {
+	private static let iconSize: CGFloat = 90
+
 	private let app: AppInfoPresentable?
-	private var ipa: csign.AppInfo?
-	private var appInfoTask: Task<Void, Never>?
+	internal let ipa: csign.AppInfo
+
+	private let iconImageView: BorderedImageView = {
+		let v = BorderedImageView()
+		v.layer.cornerRadius = AppViewController.iconSize.appIconCornerRadius
+		return v
+	}()
 
 	private var sliceSections: Range<Int> {
 		let firstSlice = app == nil ? 1 : 2
-		return firstSlice..<(firstSlice + (ipa?.slices.count ?? 0))
+		return firstSlice..<(firstSlice + ipa.slices.count)
 	}
 
-	private var embeddedBundleCount: Int { ipa?.embeddedBundles.count ?? 0 }
+	private var embeddedBundleCount: Int { ipa.embeddedBundles.count }
 	private var filesSection: Int { sliceSections.upperBound + (embeddedBundleCount > 0 ? 1 : 0) }
 	
 	// MARK: Setup
 	
-	internal init(app: AppInfoPresentable) {
+	internal init(app: AppInfoPresentable, info: csign.AppInfo? = nil) throws {
 		self.app = app
+		let icon = Storage.shared.savedIcon(for: app)
+		
+		if let info {
+			self.ipa = info
+		} else {
+			guard let url = Storage.shared.getAppDirectory(for: app) else {
+				throw StorageError.appDoesntExist 
+			}
+			
+			self.ipa = try csign.readAppInfo(
+				at: url, 
+				withIcon: icon == nil,
+				withEmbeddedBundles: true
+			)
+		}
+		
 		super.init()
+
+		if let icon {
+			iconImageView.image = icon
+		} else if let image = UIImage(data: Data(ipa.icon)) {
+			iconImageView.image = image
+		}
 	}
 
-	private init(embeddedBundle: csign.AppInfo) {
+	private init(info: csign.AppInfo) {
 		self.app = nil
-		self.ipa = embeddedBundle
+		self.ipa = info
 		super.init()
 	}
 
-	deinit {
-		appInfoTask?.cancel()
-	}
-	
 	internal override func viewDidLoad() {
 		super.viewDidLoad()
-		
-		self.navigationItem.largeTitleDisplayMode = .never
-		guard let app else {
-			self.title = ipa.map { String($0.name) }
-			return
-		}
 
+		configureIconHeader()
 		self.title = app.name ?? "???"
+		self.navigationItem.largeTitleDisplayMode = .never
 		self.navigationItem.rightBarButtonItem = UIBarButtonItem.init(
 			barButtonSystemItem: .close, 
 			target: self, 
 			action: #selector(closeSheet)
 		)
-		
-		loadAppInfo(for: app)
 	}
 
-	private func loadAppInfo(for app: AppInfoPresentable) {
-		guard let fileURL = Storage.shared.getAppDirectory(for: app) else { return }
-
-		let indicator = UIActivityIndicatorView(style: .medium)
-		indicator.startAnimating()
-		navigationItem.leftBarButtonItem = UIBarButtonItem(customView: indicator)
-
-		appInfoTask = Task.detached(priority: .userInitiated) { [weak self] in
-			guard !Task.isCancelled else { return }
-
-			let info = try? csign.readAppInfo(at: fileURL, withEmbeddedBundles: true)
-			await self?.finishLoadingAppInfo(info)
-		}
-	}
-
-	private func finishLoadingAppInfo(_ info: sending csign.AppInfo?) {
-		guard !Task.isCancelled else { return }
-
-		appInfoTask = nil
-		self.navigationItem.leftBarButtonItem = nil
-		ipa = info
-		self.tableView.animatedReloadData()
+	private func configureIconHeader() {
+		let size = Self.iconSize
+		let header = UIView(frame: CGRect(x: 0, y: 0, width: tableView.bounds.width, height: size + 32))
+		iconImageView.translatesAutoresizingMaskIntoConstraints = false
+		header.addSubview(iconImageView)
+		NSLayoutConstraint.activate([
+			iconImageView.centerXAnchor.constraint(equalTo: header.centerXAnchor),
+			iconImageView.centerYAnchor.constraint(equalTo: header.centerYAnchor),
+			iconImageView.widthAnchor.constraint(equalToConstant: size),
+			iconImageView.heightAnchor.constraint(equalToConstant: size),
+		])
+		tableView.tableHeaderView = header
 	}
 }
 
@@ -115,17 +124,15 @@ extension AppViewController {
 		switch (indexPath.section, indexPath.row) {
 		case (0, 0):
 			content.text = "Name"
-			content.secondaryText = ipa.map { String($0.name) }
-			if ipa != nil {
-				cell.selectionStyle = .default
-				cell.accessoryType = .disclosureIndicator
-			}
+			content.secondaryText = String(ipa.name)
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
 		case (0, 1):
 			content.text = "Version"
-			content.secondaryText = ipa.map { "\(String($0.version)) (\(String($0.build)))" }
+			content.secondaryText = "\(String(ipa.version)) (\(String(ipa.build)))"
 		case (0, 2):
 			content.text = "Bundle Identifier"
-			content.secondaryText = ipa.map { String($0.bundleId) }
+			content.secondaryText = String(ipa.bundleId)
 		case (1, 0) where app != nil:
 			content.text = "Date Added"
 			content.secondaryText = app?.date?.mediumFormatted
@@ -161,12 +168,11 @@ extension AppViewController {
 			content.textProperties.color = .tintColor
 			content.image = .init(systemName: "folder")
 		case (sliceSections.upperBound, let row):
-			if let bundle = ipa?.embeddedBundles[row] {
-				content.text = String(bundle.name)
-				content.secondaryText = (String(bundle.bundlePath) as NSString) as String
-				cell.selectionStyle = .default
-				cell.accessoryType = .disclosureIndicator
-			}
+			let bundle = ipa.embeddedBundles[row]
+			content.text = String(bundle.name)
+			content.secondaryText = String(bundle.bundlePath)
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
 		default: break
 		}
 		
@@ -178,10 +184,8 @@ extension AppViewController {
 	internal override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		switch (indexPath.section, indexPath.row) {
 		case (0, 0):
-			if let ipa {
-				let controller = PlistValueViewController(title: "Info.plist", value: ipa.info)
-				self.navigationController?.pushViewController(controller, animated: true)
-			}
+			let controller = PlistValueViewController(title: "Info.plist", value: ipa.info)
+			self.navigationController?.pushViewController(controller, animated: true)
 		case (sliceSections, 5):
 			if let slice = executableSlice(in: indexPath.section) {
 				let controller = PlistValueViewController(title: "Entitlements", value: slice.entitlements)
@@ -192,9 +196,8 @@ extension AppViewController {
 				UIApplication.shared.open(url)
 			}
 		case (sliceSections.upperBound, let row):
-			if let bundle = ipa?.embeddedBundles[row] {
-				self.navigationController?.pushViewController(AppViewController(embeddedBundle: bundle), animated: true)
-			}
+			let bundle = ipa.embeddedBundles[row]
+			self.navigationController?.pushViewController(AppViewController(info: bundle), animated: true)
 		default: break
 		}
 		
@@ -211,7 +214,7 @@ extension AppViewController {
 	}
 
 	private func executableSlice(in section: Int) -> csign.MachOInfo? {
-		ipa?.slices[section - sliceSections.lowerBound]
+		ipa.slices[section - sliceSections.lowerBound]
 	}
 }
 

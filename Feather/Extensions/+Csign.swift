@@ -9,13 +9,13 @@ import CsignKit
 import Foundation
 
 extension csign {
-	internal static func readAppInfo(at url: URL, withEmbeddedBundles: Bool = false) throws -> csign.AppInfo {
+	internal static func readAppInfo(at url: URL, withIcon: Bool = true, withEmbeddedBundles: Bool = false) throws -> csign.AppInfo {
 		var ipa = csign.Package.open(std.string(url.relativePath))
 		guard ipa.ok() else {
 			throw StorageError.appUnreadable(String(ipa.error))
 		}
 
-		let info = csign.readAppInfo(&ipa.value, true, withEmbeddedBundles)
+		let info = csign.readAppInfo(&ipa.value, withIcon, withEmbeddedBundles)
 		guard info.ok() else {
 			throw StorageError.appUnreadable(String(info.error))
 		}

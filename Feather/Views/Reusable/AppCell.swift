@@ -9,7 +9,6 @@
 import UIKit
 import Nuke
 import AltSourceKit
-import CsignKit
 
 internal final class AppCell: UICollectionViewCell {
 	internal static let reuseIdentifier = String(describing: AppCell.self)
@@ -18,19 +17,15 @@ internal final class AppCell: UICollectionViewCell {
 	private static let badgeSize: CGFloat = 20
 	private static let subtitleMaxLines = 2
 
+	private var iconTask: Task<Void, Never>?
 	private var imageTask: ImageTask?
 	private var badgeImageTask: ImageTask?
-	private var iconLoadTask: Task<Void, Never>?
 	
 	// MARK: Views
 	
 	private let iconImageView: BorderedImageView = {
 		let v = BorderedImageView()
-		if #available(iOS 26, *) {
-			v.layer.cornerRadius = AppCell.iconSize * 0.2677
-		} else {
-			v.layer.cornerRadius = AppCell.iconSize * 0.2337
-		}
+		v.layer.cornerRadius = AppCell.iconSize.appIconCornerRadius
 		return v
 	}()
 
@@ -149,12 +144,11 @@ internal final class AppCell: UICollectionViewCell {
 	
 	internal override func prepareForReuse() {
 		super.prepareForReuse()
+		iconTask?.cancel()
 		imageTask?.cancel()
 		imageTask = nil
 		badgeImageTask?.cancel()
 		badgeImageTask = nil
-		iconLoadTask?.cancel()
-		iconLoadTask = nil
 		iconImageView.image = nil
 		badgeImageView.isHidden = true
 		titleLabel.text = nil
@@ -216,26 +210,12 @@ internal final class AppCell: UICollectionViewCell {
 		subtitleLabel.text = (app.version ?? "???") + " • " + (app.identifier ?? "???")
 		subtitleLabel.numberOfLines = 1
 		downloadButton.isHidden = true
+		iconTask?.cancel()
 		iconImageView.image = nil
-
-		iconLoadTask?.cancel()
-		iconLoadTask = Task { @MainActor [weak self] in
-			guard 
-				let self,
-				let fileURL = Storage.shared.getAppDirectory(for: app),
-				let uuidString = app.uuid, 
-				let uuid = UUID(uuidString: uuidString) 
-			else {
-				return
-			}
-
-			let extractedImage = await LocalIconCache.image(from: fileURL, uuid: uuid)
-
-			guard !Task.isCancelled else { 
-				return
-			}
-			
-			self.iconImageView.image = extractedImage
+		iconTask = Task { [weak self] in
+			let icon = await Storage.shared.appIcon(for: app)
+			guard !Task.isCancelled else { return }
+			self?.iconImageView.image = icon
 		}
 	}
 }

@@ -6,8 +6,33 @@
 //
 
 import CoreData
+import UIKit
+import CsignKit
 
 extension Storage {
+	internal func saveIcon(_ data: Data, in directory: URL) throws {
+		let png = data.isEmpty ? UIImage(named: "App_Unknown")?.pngData() : data
+		try png?.write(to: directory.appendingPathComponent("icon.png"), options: .atomic)
+	}
+
+	internal func savedIcon(for app: AppInfoPresentable) -> UIImage? {
+		guard let directory = getUuidDirectory(for: app) else { return nil }
+		return UIImage(contentsOfFile: directory.appendingPathComponent("icon.png").path)
+	}
+
+	internal func appIcon(for app: AppInfoPresentable) async -> UIImage? {
+		if let icon = savedIcon(for: app) { return icon }
+		guard let directory = getUuidDirectory(for: app) else { return nil }
+
+		// Backfill icons for apps imported before icon.png was saved.
+		guard let url = getAppDirectory(for: app) else { return nil }
+		guard let data = try? await Task.detached(operation: {
+			Data(try csign.readAppInfo(at: url).icon)
+		}).value else { return nil }
+		try? saveIcon(data, in: directory)
+		return UIImage(data: data) ?? UIImage(named: "App_Unknown")
+	}
+
 	internal func deleteApp(for app: AppInfoPresentable) throws {
 		guard let uuid = app.uuid else { 
 			throw StorageError.appDoesntExist

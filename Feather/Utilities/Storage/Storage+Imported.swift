@@ -41,6 +41,8 @@ extension Storage {
 				at: destinationDirectory, withIntermediateDirectories: true
 			)
 			
+			try saveIcon(Data(ipaInfo.icon), in: destinationDirectory)
+
 			try FileManager.default.moveItem(
 				at: ipaURL, 
 				to: destinationDirectory.appendingPathComponent(ipaURL.lastPathComponent)
