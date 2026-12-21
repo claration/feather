@@ -337,26 +337,69 @@ extension AppsViewController {
 			return nil
 		}
 		
+		#warning("TODO: these")
+		
 		return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
-			let infoAction = UIAction(
-				title: "Get Info",
-				image: UIImage(systemName: "info.circle")
-			) { _ in
-				self?.withAppInfo(for: id) { [weak self] info in
-					let controller = AppViewController(app: app, info: info)
-					self?.present(UINavigationController(rootViewController: controller), animated: true)
-				}
-			}
-			
-			let deleteAction = UIAction(
-				title: "Delete",
-				image: UIImage(systemName: "trash"),
-				attributes: .destructive
-			) { _ in
-				self?.deleteApp(app)
-			}
-			
-			return UIMenu(children: [infoAction, deleteAction])
+			UIMenu(
+				children: [
+					UIMenu(
+						options: .displayInline,
+						children: [
+							UIAction(
+								title: "Get Info",
+								image: UIImage(systemName: "info.circle")
+							) { _ in
+								self?.withAppInfo(for: id) { [weak self] info in
+									self?.present(
+										UINavigationController(
+											rootViewController: AppViewController(
+												app: app,
+												info: info
+											)
+										), animated: true
+									)
+								}
+							}
+						]
+					),
+					UIMenu(
+						options: .displayInline,
+						children: [
+							UIAction(
+								title: "Open",
+								image: UIImage(systemName: "app.badge.checkmark")
+							) { _ in
+								
+							},
+							UIAction(
+								title: "Install",
+								image: UIImage(systemName: "square.and.arrow.down")
+							) { _ in
+								
+							},
+							UIAction(
+								title: "Re-sign",
+								image: UIImage(systemName: "signature")
+							) { _ in
+								
+							},
+							UIAction(
+								title: "Export",
+								image: UIImage(systemName: "square.and.arrow.up")
+							) { _ in
+								
+							}
+						]
+					),
+					UIAction(
+						title: "Delete",
+						image: UIImage(systemName: "trash"),
+						attributes: .destructive
+					) { _ in
+						self?.deleteApp(app)
+					}
+				]
+			)
 		}
 	}
 	
@@ -376,7 +419,7 @@ extension AppsViewController {
 			nc.modalPresentationStyle = .pageSheet
 
 			if let s = nc.sheetPresentationController {
-				s.detents = [._detent(withIdentifier: "160", constant: 160.0)]
+				s.detents = [._detent(withIdentifier: "???", constant: 140.0)]
 				s.largestUndimmedDetentIdentifier = nil
 				s.prefersGrabberVisible = true
 				s.prefersScrollingExpandsWhenScrolledToEdge = false

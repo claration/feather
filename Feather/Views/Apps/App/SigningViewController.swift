@@ -16,7 +16,16 @@ internal final class SigningViewController: UIViewController {
 	
 	private enum ButtonStyle { case filled, gray }
 	private var secondaryButtons: [UIButton] = []
-	private lazy var primaryButton = makeButton(app.name.map { "Sign \($0)" } ?? "Sign", style: .filled, action: #selector(primaryTapped))
+	private lazy var primaryButton = makeButton(
+		app.name.map { "Sign \($0)" } ?? "Sign", 
+		style: .filled, 
+		action: #selector(primaryTapped)
+	)
+	private lazy var secondaryButton = makeButton(
+		app.name.map { "Install \($0)" } ?? "Install", 
+		style: .gray, 
+		action: #selector(primaryTapped)
+	)
 	
 	private let stackView: UIStackView = {
 		let v = UIStackView()
@@ -83,6 +92,7 @@ internal final class SigningViewController: UIViewController {
 		}
 		
 		stackView.addArrangedSubview(primaryButton)
+		stackView.addArrangedSubview(secondaryButton)
 
 		secondaryButtons.forEach { stackView.addArrangedSubview($0) }
 		
