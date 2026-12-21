@@ -30,22 +30,11 @@ internal final class AppViewController: ThemedTableViewController {
 	
 	// MARK: Setup
 	
-	internal init(app: AppInfoPresentable, info: csign.AppInfo) throws {
+	internal init(app: AppInfoPresentable? = nil, info: csign.AppInfo) {
 		self.app = app
 		self.ipa = info
 		super.init()
-
-		if let icon = Storage.shared.savedIcon(for: app) {
-			iconImageView.image = icon
-		} else if let image = UIImage(data: Data(ipa.icon)) {
-			iconImageView.image = image
-		}
-	}
-
-	private init(info: csign.AppInfo) {
-		self.app = nil
-		self.ipa = info
-		super.init()
+		iconImageView.image = info.iconImage
 	}
 
 	internal override func viewDidLoad() {

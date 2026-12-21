@@ -6,10 +6,11 @@
 //
 
 import UIKit
+import CsignKit
 
 internal final class SigningViewController: UIViewController {
 	internal let app: AppInfoPresentable
-	private var icon: UIImage?
+	private let icon: UIImage?
 	
 	private var isExpanded = false
 	
@@ -55,6 +56,7 @@ internal final class SigningViewController: UIViewController {
 	
 	internal init(app: AppInfoPresentable, info: csign.AppInfo) {
 		self.app = app
+		self.icon = info.iconImage
 		super.init(nibName: nil, bundle: nil)
 	}
 
@@ -66,12 +68,7 @@ internal final class SigningViewController: UIViewController {
 	internal override func viewDidLoad() {
 		super.viewDidLoad()
 		self.view.backgroundColor = .systemGroupedBackground
-		Task { [weak self, app] in
-			let icon = await Storage.shared.appIcon(for: app)
-			self?.icon = icon
-			self?.tableView.reloadData()
-		}
-		
+
 		self.navigationItem.titleView = headerIconView
 		self.navigationItem.largeTitleDisplayMode = .never
 		self.navigationItem.rightBarButtonItem = UIBarButtonItem.init(

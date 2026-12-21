@@ -29,7 +29,9 @@ internal final class AppsViewController: ThemedCollectionViewController {
 	private typealias Snapshot = NSDiffableDataSourceSnapshot<Section, NSManagedObjectID>
 	
 	private var dataSource: DataSource!
-	private var cachedInfo: [NSManagedObjectID: csign.AppInfo] = [:]
+	private let cachedInfo = AppInfoCache()
+	private var preloadTask: Task<Void, Never>?
+	private var selectionTask: Task<Void, Never>?
 	private var downloadObserverToken: UUID?
 	
 	private var isSearching: Bool {
@@ -151,7 +153,7 @@ internal final class AppsViewController: ThemedCollectionViewController {
 				return 
 			}
 			
-			cell.configure(using: app)
+			cell.configure(using: app, icon: self.cachedInfo.icon(for: objectID))
 		}
 		
 		dataSource = DataSource(collectionView: collectionView) { collectionView, indexPath, objectID in
@@ -171,36 +173,107 @@ internal final class AppsViewController: ThemedCollectionViewController {
 	}
 
 	internal func applySnapshot(animatingDifferences: Bool = true) {
-		var snapshot = Snapshot()
-		snapshot.appendSections([.main])
-		
 		let objects: [NSManagedObject] = segmentedControl.selectedSegmentIndex == 0
 			? (unsignedFetchedResultsController.fetchedObjects ?? [])
 			: (signedFetchedResultsController.fetchedObjects ?? [])
 		
-		let filteredObjects: [NSManagedObject]
-		
-		if
-			isSearching,
-			let searchText = searchController.searchBar.text
-		{
-			filteredObjects = objects.filter { obj in
-				guard let app = obj as? AppInfoPresentable else { return false }
-				return app.name?.localizedCaseInsensitiveContains(searchText) ?? false
+		let searchText = isSearching ? searchController.searchBar.text : nil
+		let ids = objects.compactMap { object -> NSManagedObjectID? in
+			if let searchText, (object as? AppInfoPresentable)?.name?.localizedCaseInsensitiveContains(searchText) != true {
+				return nil
 			}
-		} else {
-			filteredObjects = objects
+			return object.objectID
 		}
-		
-		snapshot.appendItems(filteredObjects.map(\.objectID), toSection: .main)
+
+		var snapshot = Snapshot()
+		snapshot.appendSections([.main])
+		snapshot.appendItems(ids, toSection: .main)
 		dataSource.apply(snapshot, animatingDifferences: animatingDifferences) { [weak self] in
 			guard let self else { return }
 			self.collectionView.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
 				.compactMap { $0 as? SectionHeaderView }
 				.forEach { $0.configure(title: self.headerTitle) }
 		}
+
+		preloadAppInfo(for: ids.filter { !cachedInfo.contains($0) })
 	}
-	
+
+	private func preloadAppInfo(for ids: [NSManagedObjectID]) {
+		preloadTask?.cancel()
+		guard !ids.isEmpty else { return }
+		
+		preloadTask = Task(priority: .utility) { [weak self] in
+			await withTaskGroup(of: Void.self) { group in
+				for (index, id) in ids.enumerated() {
+					if index >= 2 { await group.next() }
+					guard !Task.isCancelled else { return }
+
+					group.addTask { [weak self] in
+						try? await self?.loadAppInfo(for: id)
+					}
+				}
+			}
+		}
+	}
+
+	private func loadAppInfo(for id: NSManagedObjectID) async throws {
+		guard let app = app(for: id) else { return }
+		try await cachedInfo.load(for: id, app: app)
+
+		guard
+			let icon = cachedInfo.icon(for: id),
+			let indexPath = dataSource.indexPath(for: id),
+			let cell = collectionView.cellForItem(at: indexPath) as? AppCell
+		else { 
+			return 
+		}
+
+		cell.setIcon(icon)
+	}
+
+	private func withAppInfo(
+		for id: NSManagedObjectID,
+		perform: @escaping (csign.AppInfo) -> Void
+	) {
+		selectionTask?.cancel()
+		if let info = cachedInfo[id] {
+			perform(info)
+			return
+		}
+
+		selectionTask = Task { [weak self] in
+			guard let self else { return }
+			do {
+				try await loadAppInfo(for: id)
+				
+				guard
+					!Task.isCancelled,
+					view.window != nil,
+					dataSource.indexPath(for: id) != nil,
+					let info = cachedInfo[id]
+				else { 
+					return 
+				}
+
+				perform(info)
+			} catch {
+				guard 
+					!Task.isCancelled, 
+					view.window != nil, 
+					self.app(for: id) != nil 
+				else { 
+					return 
+				}
+				
+				UIAlertController.showAlert(
+					title: "Unable to open app",
+					message: error.localizedDescription, 
+					on: self
+				)
+			}
+		}
+	}
+
 	internal func app(for objectID: NSManagedObjectID) -> AppInfoPresentable? {
 		let context = Storage.shared.context
 		let object = context.registeredObject(for: objectID) 
@@ -232,7 +305,10 @@ extension AppsViewController: @preconcurrency NSFetchedResultsControllerDelegate
 	// MARK: NSFetchedResultsControllerDelegate
 
 	internal func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
-		cachedInfo.removeAll()
+		for object in Storage.shared.context.deletedObjects {
+			cachedInfo.remove(object.objectID)
+		}
+
 		let isCurrentController = (segmentedControl.selectedSegmentIndex == 0 
 		&& controller == unsignedFetchedResultsController) 
 		|| (!(segmentedControl.selectedSegmentIndex == 0) && controller == signedFetchedResultsController)
@@ -256,36 +332,19 @@ extension AppsViewController {
 	) -> UIContextMenuConfiguration? {
 		guard 
 			let id = dataSource.itemIdentifier(for: indexPath),
-			let app = app(for: id),
-			let info = cachedInfo[id]
+			let app = app(for: id)
 		else {
 			return nil
 		}
 		
 		return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
-			
 			let infoAction = UIAction(
 				title: "Get Info",
 				image: UIImage(systemName: "info.circle")
 			) { _ in
-				guard let self else { return }
-				
-				do {
-					self.present(
-						UINavigationController(
-							rootViewController: try AppViewController(
-								app: app, 
-								info: info
-							)
-						),
-						animated: true
-					)
-				} catch {
-					UIAlertController.showAlert(
-						title: "Unable to open app", 
-						message: error.localizedDescription, 
-						on: self
-					)
+				self?.withAppInfo(for: id) { [weak self] info in
+					let controller = AppViewController(app: app, info: info)
+					self?.present(UINavigationController(rootViewController: controller), animated: true)
 				}
 			}
 			
@@ -306,24 +365,25 @@ extension AppsViewController {
 		
 		guard 
 			let id = dataSource.itemIdentifier(for: indexPath), 
-			let app = app(for: id),
-			let info = cachedInfo[id]
+			let app = app(for: id)
 		else { 
 			return 
 		}
 		
-		let controller = SigningViewController(app: app, info: info)
-		let nc = UINavigationController(rootViewController: controller)
-		nc.modalPresentationStyle = .pageSheet
+		withAppInfo(for: id) { [weak self] info in
+			let controller = SigningViewController(app: app, info: info)
+			let nc = UINavigationController(rootViewController: controller)
+			nc.modalPresentationStyle = .pageSheet
 
-		if let s = nc.sheetPresentationController {
-			s.detents = [._detent(withIdentifier: "160", constant: 160.0)]
-			s.largestUndimmedDetentIdentifier = nil
-			s.prefersGrabberVisible = true
-			s.prefersScrollingExpandsWhenScrolledToEdge = false
+			if let s = nc.sheetPresentationController {
+				s.detents = [._detent(withIdentifier: "160", constant: 160.0)]
+				s.largestUndimmedDetentIdentifier = nil
+				s.prefersGrabberVisible = true
+				s.prefersScrollingExpandsWhenScrolledToEdge = false
+			}
+
+			self?.present(nc, animated: true)
 		}
-
-		self.present(nc, animated: true)
 	}
 }
 

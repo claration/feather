@@ -17,7 +17,6 @@ internal final class AppCell: UICollectionViewCell {
 	private static let badgeSize: CGFloat = 20
 	private static let subtitleMaxLines = 2
 
-	private var iconTask: Task<Void, Never>?
 	private var imageTask: ImageTask?
 	private var badgeImageTask: ImageTask?
 	
@@ -144,7 +143,6 @@ internal final class AppCell: UICollectionViewCell {
 	
 	internal override func prepareForReuse() {
 		super.prepareForReuse()
-		iconTask?.cancel()
 		imageTask?.cancel()
 		imageTask = nil
 		badgeImageTask?.cancel()
@@ -205,17 +203,15 @@ internal final class AppCell: UICollectionViewCell {
 		)
 	}
 	
-	internal func configure(using app: AppInfoPresentable) {
+	internal func configure(using app: AppInfoPresentable, icon: UIImage?) {
 		titleLabel.text = app.name ?? "???"
 		subtitleLabel.text = (app.version ?? "???") + " • " + (app.identifier ?? "???")
 		subtitleLabel.numberOfLines = 1
 		downloadButton.isHidden = true
-		iconTask?.cancel()
-		iconImageView.image = nil
-		iconTask = Task { [weak self] in
-			let icon = await Storage.shared.appIcon(for: app)
-			guard !Task.isCancelled else { return }
-			self?.iconImageView.image = icon
-		}
+		setIcon(icon)
+	}
+
+	internal func setIcon(_ icon: UIImage?) {
+		iconImageView.image = icon ?? UIImage(named: "App_Unknown")
 	}
 }

@@ -13,7 +13,7 @@ extension Storage {
 		fileURL ipaURL: URL,
 		certificate: CertificatePair? = nil,
 	) throws {
-		let ipaInfo = try csign.readAppInfo(at: ipaURL)
+		let ipaInfo = try csign.readAppInfo(at: ipaURL, withIcon: false)
 		
 		let identifier = String(ipaInfo.bundleId)
 		let name = String(ipaInfo.name)
@@ -35,8 +35,6 @@ extension Storage {
 				at: destURL, withIntermediateDirectories: true
 			)
 			
-			try saveIcon(Data(ipaInfo.icon), in: destURL)
-
 			try FileManager.default.moveItem(
 				at: ipaURL, 
 				to: destURL.appendingPathComponent(ipaURL.lastPathComponent)

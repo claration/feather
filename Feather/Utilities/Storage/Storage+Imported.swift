@@ -11,7 +11,7 @@ import CsignKit
 
 extension Storage {
 	internal func addImported(fileURL ipaURL: URL) throws {
-		let ipaInfo = try csign.readAppInfo(at: ipaURL)
+		let ipaInfo = try csign.readAppInfo(at: ipaURL, withIcon: false)
 		
 		let identifier = String(ipaInfo.bundleId)
 		let name = String(ipaInfo.name)
@@ -41,8 +41,6 @@ extension Storage {
 				at: destinationDirectory, withIntermediateDirectories: true
 			)
 			
-			try saveIcon(Data(ipaInfo.icon), in: destinationDirectory)
-
 			try FileManager.default.moveItem(
 				at: ipaURL, 
 				to: destinationDirectory.appendingPathComponent(ipaURL.lastPathComponent)
