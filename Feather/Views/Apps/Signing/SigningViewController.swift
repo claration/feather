@@ -8,14 +8,25 @@
 import UIKit
 import CsignKit
 
+extension csign.SignOptions {
+	internal func populateDefaults() {
+		
+	}
+}
+
 internal final class SigningViewController: UIViewController {
 	internal let app: AppInfoPresentable
 	private let icon: UIImage?
 	
 	private var isExpanded = false
 	
+	private var signingOptions: csign.SignOptions = {
+		let s: csign.SignOptions = .init()
+		s.populateDefaults()
+		return s
+	}()
+	
 	private enum ButtonStyle { case filled, gray }
-	private var secondaryButtons: [UIButton] = []
 	private lazy var primaryButton = makeButton(
 		app.name.map { "Sign \($0)" } ?? "Sign", 
 		style: .filled, 
@@ -34,13 +45,21 @@ internal final class SigningViewController: UIViewController {
 		return v
 	}()
 	
+	private let blurView: VariableBlurView = {
+		let v = VariableBlurView()
+		v.blurRadius = 30
+		v.gradientMask = UIImage.verticalGradientMask(height: 160)
+		v.isUserInteractionEnabled = false
+		return v
+	}()
+
 	private lazy var tableView: UITableView = {
 		let v = UITableView(frame: .zero, style: .insetGrouped)
 		v.dataSource = self
 		v.delegate = self
 		v.register(TableCell.self, forCellReuseIdentifier: TableCell.reuseIdentifier)
 		v.register(IconCell.self, forCellReuseIdentifier: IconCell.reuseIdentifier)
-		v.isHidden = true
+		v.alpha = 0
 		return v
 	}()
 	
@@ -58,8 +77,6 @@ internal final class SigningViewController: UIViewController {
 	
 	private var compactButtonsTop: NSLayoutConstraint!
 	private var expandedButtonsBottom: NSLayoutConstraint!
-	private var compactTableBottom: NSLayoutConstraint!
-	private var expandedTableBottom: NSLayoutConstraint!
 	
 	// MARK: Setup
 	
@@ -86,7 +103,7 @@ internal final class SigningViewController: UIViewController {
 			action: #selector(closeSheet)
 		)
 		
-		[tableView, stackView].forEach {
+		[tableView, blurView, stackView].forEach {
 			$0.translatesAutoresizingMaskIntoConstraints = false
 			self.view.addSubview($0)
 		}
@@ -94,24 +111,34 @@ internal final class SigningViewController: UIViewController {
 		stackView.addArrangedSubview(primaryButton)
 		stackView.addArrangedSubview(secondaryButton)
 
-		secondaryButtons.forEach { stackView.addArrangedSubview($0) }
-		
-		compactButtonsTop = stackView.topAnchor.constraint(equalTo: view.topAnchor, constant: 16)
-		expandedButtonsBottom = stackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16)
-		compactTableBottom = tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-		expandedTableBottom = tableView.bottomAnchor.constraint(equalTo: stackView.topAnchor, constant: -12)
-		
-		let guide = view.safeAreaLayoutGuide
+		compactButtonsTop = stackView.topAnchor.constraint(equalTo: self.view.topAnchor, constant: 16)
+		expandedButtonsBottom = stackView.bottomAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.bottomAnchor, constant: -16)
+
 		NSLayoutConstraint.activate([
-			stackView.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 16),
-			stackView.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -16),
+			stackView.leadingAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+			stackView.trailingAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
 			compactButtonsTop,
 			
-			tableView.topAnchor.constraint(equalTo: view.topAnchor),
-			tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-			compactTableBottom,
+			tableView.topAnchor.constraint(equalTo: self.view.topAnchor),
+			tableView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+			tableView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+			tableView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
+
+			blurView.topAnchor.constraint(equalTo: stackView.topAnchor),
+			blurView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+			blurView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+			blurView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
 		])
+	}
+
+	internal override func viewDidLayoutSubviews() {
+		super.viewDidLayoutSubviews()
+		guard isExpanded else { return }
+
+		let inset = stackView.bounds.height + 32
+		guard tableView.contentInset.bottom != inset else { return }
+		tableView.contentInset.bottom = inset
+		tableView.verticalScrollIndicatorInsets.bottom = inset
 	}
 
 	internal override func viewWillAppear(_ animated: Bool) {
@@ -144,11 +171,10 @@ internal final class SigningViewController: UIViewController {
 	private func expandSheet() {
 		guard !isExpanded else { return }
 		isExpanded = true
+		secondaryButton.isHidden = true
 		
 		compactButtonsTop.isActive = false
-		compactTableBottom.isActive = false
 		expandedButtonsBottom.isActive = true
-		expandedTableBottom.isActive = true
 		
 		self.navigationController?.setNavigationBarHidden(false, animated: false)
 		
@@ -162,8 +188,9 @@ internal final class SigningViewController: UIViewController {
 			}
 		}
 		
-		secondaryButtons.forEach { $0.isHidden = true }
-		tableView.isHidden = false
+		UIView.animate(withDuration: 0.25) {
+			self.tableView.alpha = 1
+		}
 	}
 }
 
@@ -251,6 +278,7 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 				content.text = "Version"
 				content.secondaryText = app.version
 			case (1, 0):
+				cell.selectionStyle = .none
 				content.text = "Signing"
 			case (2, 0):
 				content.text = "Frameworks & PlugIns"
@@ -278,8 +306,8 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 		tableView.deselectRow(at: indexPath, animated: true)
 		
 		switch (indexPath.section, indexPath.row) {
-		case (0, 0):
-			break
+		case (2, 1):
+			self.navigationController?.pushViewController(SigningOptionsViewController(), animated: true)
 		default:
 			break
 		}
