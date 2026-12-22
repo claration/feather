@@ -82,6 +82,8 @@ extension SettingsViewController {
 			self.navigationController?.pushViewController(SettingsAppIconViewController(), animated: true)
 		case (0, 2):
 			self.navigationController?.pushViewController(SettingsAdvancedViewController(), animated: true)
+		case (1, 1):
+			self.navigationController?.pushViewController(SigningOptionsViewController(), animated: true)
 		case (2, 0):
 			self.navigationController?.pushViewController(SettingsAboutViewController(), animated: true)
 		default: break

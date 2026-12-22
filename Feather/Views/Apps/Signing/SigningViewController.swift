@@ -8,23 +8,13 @@
 import UIKit
 import CsignKit
 
-extension csign.SignOptions {
-	internal func populateDefaults() {
-		
-	}
-}
-
 internal final class SigningViewController: UIViewController {
 	internal let app: AppInfoPresentable
 	private let icon: UIImage?
 	
 	private var isExpanded = false
 	
-	private var signingOptions: csign.SignOptions = {
-		let s: csign.SignOptions = .init()
-		s.populateDefaults()
-		return s
-	}()
+	private var signingOptions = csign.SignOptions.defaults
 	
 	private enum ButtonStyle { case filled, gray }
 	private lazy var primaryButton = makeButton(
@@ -307,7 +297,10 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 		
 		switch (indexPath.section, indexPath.row) {
 		case (2, 1):
-			self.navigationController?.pushViewController(SigningOptionsViewController(), animated: true)
+			let controller = SigningOptionsViewController(mode: .session(signingOptions) { [weak self] options in
+				self?.signingOptions = options
+			})
+			self.navigationController?.pushViewController(controller, animated: true)
 		default:
 			break
 		}
