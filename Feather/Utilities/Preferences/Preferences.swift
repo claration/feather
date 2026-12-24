@@ -87,6 +87,9 @@ extension csign.SignOptions {
 		options.forceGameMode = Preferences.forceGameMode
 		options.forceIpadFullscreen = Preferences.forceIpadFullscreen
 		options.removeUrlSchemes = Preferences.removeUrlSchemes
+		options.setLogCallback { @Sendable message in
+			print("[csign] \(String(message))")
+		}
 		return options
 	}
 

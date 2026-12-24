@@ -148,6 +148,10 @@ struct SignOptions {
 	uint32_t sdkVersion = 0;
 	bool fixSlices = false;
 	std::function<void(const std::string&)> log;
+
+	void setLogCallback(void (*callback)(std::string)) {
+		log = callback;
+	}
 };
 
 Status sign(Package& pkg, const SignOptions& opts);
