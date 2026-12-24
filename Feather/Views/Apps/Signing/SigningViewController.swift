@@ -205,7 +205,45 @@ extension SigningViewController {
 	}
 	
 	private func performPrimaryAction() {
-		print("signing")
+		Task {
+			do {
+				guard 
+					let directory = Storage.shared.getUuidDirectory(for: app),
+					let url = Storage.getAppDirectory(in: directory) 
+				else {
+					throw StorageError.appDoesntExist
+				}
+				
+				var ipa = csign.Package.open(std.string(url.relativePath))
+				guard ipa.ok() else {
+					throw StorageError.appUnreadable(String(ipa.error))
+				}
+				
+				let sign = csign.sign(&ipa.value, signingOptions)
+				guard sign.ok() else {
+					throw StorageError.appUnreadable(String(ipa.error))
+				}
+				
+				let outPath = FileManager.default.temporaryDirectory.appendingPathComponent(
+					url.lastPathComponent
+				)
+				
+				let out = ipa.value.save(std.string(outPath.relativePath))
+				guard out.ok() else {
+					throw StorageError.appUnreadable(String(ipa.error))
+				}
+				
+				try Storage.shared.addSigned(fileURL: outPath)
+				// haptic or somethign
+				closeSheet()
+			} catch {
+				UIAlertController.showAlert(
+					title: "Failed to sign app", 
+					message: error.localizedDescription, 
+					on: self
+				)
+			}
+		}
 	}
 }
 

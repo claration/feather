@@ -34,3 +34,16 @@ extension csign.AppInfo {
 		UIImage(data: Data(icon)) ?? UIImage(named: "App_Unknown")
 	}
 }
+
+extension csign.SignOptions {
+	@MainActor internal static var defaults: csign.SignOptions {
+		var options = csign.SignOptions()
+		options.removeWatch = Preferences.removeWatch
+		options.removeExtensions = Preferences.removeExtensions
+		options.embedProfiles = Preferences.embedProfiles
+		options.mergeEntitlements = Preferences.mergeEntitlements
+		options.injectExtensions = Preferences.injectExtensions
+		options.fixSlices = Preferences.fixSlices
+		return options
+	}
+}
