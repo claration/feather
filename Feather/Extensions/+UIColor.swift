@@ -31,7 +31,7 @@ extension UIColor {
 		adjust(brightness: 1 + amount)
 	}
 	
-	private func darker(_ amount: CGFloat = 0.1) -> UIColor {
+	internal func darker(_ amount: CGFloat = 0.1) -> UIColor {
 		adjust(brightness: 1 - amount)
 	}
 	

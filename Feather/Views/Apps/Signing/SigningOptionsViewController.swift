@@ -141,6 +141,8 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 
 	private var options: csign.SignOptions
 	private let onChange: ((csign.SignOptions) -> Void)?
+	
+	// MARK: Setup
 
 	internal init(mode: Mode = .global) {
 		switch mode {
@@ -161,6 +163,9 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 }
 
 extension SigningOptionsViewController {
+	
+	// MARK: Overrides
+	
 	internal override func numberOfSections(in tableView: UITableView) -> Int {
 		Self.rows.count
 	}

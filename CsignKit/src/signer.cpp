@@ -53,15 +53,23 @@ struct Ctx {
 	const SignOptions& o;
 	Budget budget;
 	LoadEdits mainLoads, extLoads; // removals / injected dylibs for the main executable and for app extensions
-	std::mutex logMutex;
+	std::mutex callbackMutex;
+	size_t completed = 0, total = 0;
 	
 	void say(const std::string& m) {
-		std::lock_guard<std::mutex> lock(logMutex);
+		std::lock_guard<std::mutex> lock(callbackMutex);
 		if (o.log) o.log(m);
 	}
 	
 	// The node's contents are final; the output stream may write it now.
-	Status finalized(Node& n) const { return o.stream ? o.stream->ready(n) : Status(); }
+	Status finalized(Node& n) {
+		if (o.stream) CS_TRY(o.stream->ready(n));
+		if (o.progress) {
+			std::lock_guard<std::mutex> lock(callbackMutex);
+			o.progress(double(++completed) / total);
+		}
+		return Status();
+	}
 };
 
 Status parallelFor(size_t count, unsigned threads, const std::function<Status(size_t)>& work) {
@@ -628,6 +636,7 @@ bool Profile::allows(const Bytes& certDer) const {
 
 Status sign(Package& pkg, const SignOptions& o) {
 	Ctx c{o};
+	if (o.progress) o.progress(0.0);
 	unsigned threads = o.threads ? o.threads : std::min(32u, std::max(1u, std::thread::hardware_concurrency()));
 	
 	if (pkg.kind == Package::File) {
@@ -654,6 +663,7 @@ Status sign(Package& pkg, const SignOptions& o) {
 		
 		c.say("signing " + f.name);
 		CS_TRY(signBinary(c, f, o.identifier.empty() ? f.name : o.identifier, ents, o.identity.teamId(), threads));
+		if (o.progress) o.progress(1.0);
 		
 		return Status();
 	}
@@ -905,6 +915,7 @@ Status sign(Package& pkg, const SignOptions& o) {
 	
 	std::vector<std::vector<Job*>> levels;
 	for (const auto& job : jobs) {
+		c.total += job->infoNode ? 2 : 1;
 		if (levels.size() <= job->level) levels.resize(job->level + 1);
 		levels[job->level].push_back(job.get());
 	}

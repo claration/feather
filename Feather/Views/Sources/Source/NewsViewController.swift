@@ -79,80 +79,41 @@ internal final class NewsViewController: UIViewController {
 		return v
 	}()
 	
-	private lazy var closeButton: UIButton = {
-		var config: UIButton.Configuration
-		if #available(iOS 26.0, *) {
-			config = .glass()
-			config.image = UIImage(
-				systemName: "xmark",
-				withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .bold)
-			)
-			config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 9, bottom: 9, trailing: 9)
-		} else {
-			config = .filled()
-			config.image = UIImage(
-				systemName: "xmark",
-				withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .bold)
-			)
-			config.cornerStyle = .capsule
-			config.baseForegroundColor = .white
-			config.baseBackgroundColor = UIColor.black.withAlphaComponent(0.4)
-			config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 9, bottom: 9, trailing: 9)
-		}
-		
-		return UIButton(
-			configuration: config,
-			primaryAction: UIAction { [weak self] _ in
-				self?.dismiss(animated: true)
-			}
+	private lazy var closeButton: ProgressButton = {
+		let b = ProgressButton(
+			systemName: "xmark",
+			symbolConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .bold),
+			style: .x
 		)
+		b.addTarget(self, action: #selector(closeSheet), for: .touchUpInside)
+		return b
+	}()
+	
+	private lazy var linkButton: ProgressButton = {
+		let b = ProgressButton(title: "Open Link", style: .white)
+		b.addTarget(self, action: #selector(openLink), for: .touchUpInside)
+		return b
 	}()
 
-	private var linkButton: UIButton? {
-		guard let url = news.url else { return nil }
-		var config: UIButton.Configuration
-		if #available(iOS 26.0, *) {
-			config = .prominentGlass()
-			config.title = "Open Link"
-			config.buttonSize = .large
-		} else {
-			config = .filled()
-			config.title = "Open Link"
-			config.buttonSize = .large
-			config.cornerStyle = .large
-			config.baseBackgroundColor = .white
-			config.baseForegroundColor = .black
-		}
-		
-		return UIButton(
-			configuration: config,
-			primaryAction: UIAction { _ in
-				UIApplication.shared.open(url)
-			}
-		)
-	}
-	
 	private lazy var contentStackView: UIStackView = {
 		dateLabel.text = news.date?.date.mediumFormatted
 		dateLabel.isHidden = dateLabel.text == nil
 		titleLabel.text = news.title
 		captionLabel.text = news.caption
 		
-		var arrangedSubviews: [UIView] = [dateLabel, titleLabel, captionLabel]
-		
-		if let linkButton = linkButton {
-			arrangedSubviews.append(linkButton)
+		let v = UIStackView(arrangedSubviews: [dateLabel, titleLabel, captionLabel])
+		v.axis = .vertical
+		v.spacing = 8
+
+		if 
+			let url = news.url, 
+			!url.absoluteString.isEmpty 
+		{
+			v.addArrangedSubview(linkButton)
+			v.setCustomSpacing(24, after: captionLabel)
 		}
-		
-		let stack = UIStackView(arrangedSubviews: arrangedSubviews)
-		stack.axis = .vertical
-		stack.spacing = 8
-		
-		if news.url != nil {
-			stack.setCustomSpacing(24, after: captionLabel)
-		}
-		
-		return stack
+
+		return v
 	}()
 	
 	// MARK: Setup
@@ -162,8 +123,8 @@ internal final class NewsViewController: UIViewController {
 		self.transition = NewsTransition(sourceView: sourceView)
 		super.init(nibName: nil, bundle: nil)
 		
-		modalPresentationStyle = .custom
-		transitioningDelegate = transition
+		self.modalPresentationStyle = .custom
+		self.transitioningDelegate = transition
 	}
 	
 	@available(*, unavailable)
@@ -210,15 +171,6 @@ internal final class NewsViewController: UIViewController {
 			scrollView.addSubview($0)
 		}
 		
-		setupConstraints()
-	}
-	
-	internal override func viewDidLayoutSubviews() {
-		super.viewDidLayoutSubviews()
-		view.layer.borderColor = UIColor.label.withAlphaComponent(0.15).resolvedColor(with: traitCollection).cgColor
-	}
-
-	private func setupConstraints() {
 		let content = scrollView.contentLayoutGuide
 		let frame = scrollView.frameLayoutGuide
 		
@@ -242,12 +194,13 @@ internal final class NewsViewController: UIViewController {
 			collapsedSpacer,
 			
 			contentStackView.topAnchor.constraint(equalTo: spacerView.bottomAnchor),
-			contentStackView.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -28),
+			contentStackView.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
 			contentStackView.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
 			contentStackView.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
 			contentStackView.widthAnchor.constraint(equalTo: frame.widthAnchor, constant: -40),
 			content.heightAnchor.constraint(greaterThanOrEqualTo: frame.heightAnchor),
 			
+			closeButton.widthAnchor.constraint(equalTo: closeButton.heightAnchor),
 			closeButton.topAnchor.constraint(equalTo: view.topAnchor, constant: 16),
 			closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16)
 		])
@@ -259,6 +212,29 @@ internal final class NewsViewController: UIViewController {
 				$0.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 				$0.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.75)
 			])
+		}
+	}
+	
+	internal override func viewDidLayoutSubviews() {
+		super.viewDidLayoutSubviews()
+		self.view.layer.borderColor = UIColor.label.withAlphaComponent(0.15).resolvedColor(with: traitCollection).cgColor
+	}
+}
+
+extension NewsViewController {
+	
+	// MARK: Actions
+	
+	@objc private func closeSheet() {
+		self.dismiss(animated: true)
+	}
+	
+	@objc private func openLink() {
+		if 
+			let url = news.url, 
+			!url.absoluteString.isEmpty 
+		{
+			UIApplication.shared.open(url)
 		}
 	}
 }

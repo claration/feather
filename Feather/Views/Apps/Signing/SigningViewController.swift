@@ -9,24 +9,31 @@ import UIKit
 import CsignKit
 
 internal final class SigningViewController: UIViewController {
-	internal let app: AppInfoPresentable
-	private let icon: UIImage?
-	
 	private var isExpanded = false
-	
 	private var signingOptions = csign.SignOptions.defaults
+
+	private let app: AppInfoPresentable
+	private let ipa: csign.AppInfo
+
+	// MARK: Views
+
+	private lazy var primaryButton: ProgressButton = {
+		let b = ProgressButton(
+			title: app.name.map { "Sign \($0)" } ?? "Sign",
+			style: .filled
+		)
+		b.addTarget(self, action: #selector(primaryTapped), for: .touchUpInside)
+		return b
+	}()
 	
-	private enum ButtonStyle { case filled, gray }
-	private lazy var primaryButton = makeButton(
-		app.name.map { "Sign \($0)" } ?? "Sign", 
-		style: .filled, 
-		action: #selector(primaryTapped)
-	)
-	private lazy var secondaryButton = makeButton(
-		app.name.map { "Install \($0)" } ?? "Install", 
-		style: .gray, 
-		action: #selector(primaryTapped)
-	)
+	private lazy var secondaryButton: ProgressButton = {
+		let b = ProgressButton(
+			title: app.name.map { "Install \($0)" } ?? "Install",
+			style: .gray
+		)
+		b.addTarget(self, action: #selector(primaryTapped), for: .touchUpInside)
+		return b
+	}()
 	
 	private let stackView: UIStackView = {
 		let v = UIStackView()
@@ -72,7 +79,7 @@ internal final class SigningViewController: UIViewController {
 	
 	internal init(app: AppInfoPresentable, info: csign.AppInfo) {
 		self.app = app
-		self.icon = info.iconImage
+		self.ipa = info
 		super.init(nibName: nil, bundle: nil)
 	}
 
@@ -134,28 +141,6 @@ internal final class SigningViewController: UIViewController {
 	internal override func viewWillAppear(_ animated: Bool) {
 		super.viewWillAppear(animated)
 		self.navigationController?.setNavigationBarHidden(!isExpanded, animated: false)
-	}
-	
-	private func makeButton(_ title: String, style: ButtonStyle, action: Selector) -> UIButton {
-		var config: UIButton.Configuration = style == .filled ? .filled() : .gray()
-		if #available(iOS 26.0, *) {
-			config = .prominentGlass()
-			config.title = title
-			config.buttonSize = .large
-		} else {
-			config.title = title
-			config.buttonSize = .large
-			config.cornerStyle = .large
-		}
-		config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
-			var outgoing = incoming
-			outgoing.font = UIFont.boldSystemFont(ofSize: UIFont.labelFontSize)
-			return outgoing
-		}
-		
-		let button = UIButton(configuration: config)
-		button.addTarget(self, action: action, for: .touchUpInside)
-		return button
 	}
 	
 	private func expandSheet() {
@@ -236,7 +221,15 @@ extension SigningViewController {
 	}
 	
 	private func performPrimaryAction() {
+		guard primaryButton.isEnabled else { return }
+		primaryButton.isEnabled = false
+		tableView.isUserInteractionEnabled = false
+
 		Task {
+			defer {
+				primaryButton.isEnabled = true
+				tableView.isUserInteractionEnabled = true
+			}
 			do {
 				guard 
 					let directory = Storage.shared.getUuidDirectory(for: app),
@@ -245,29 +238,18 @@ extension SigningViewController {
 					throw StorageError.appDoesntExist
 				}
 				
-				var ipa = csign.Package.open(std.string(url.relativePath))
-				guard ipa.ok() else {
-					throw StorageError.appUnreadable(String(ipa.error))
+				nonisolated(unsafe) let options = signingOptions
+				let outPath = try await Self.sign(url, options: options) { [primaryButton] progress in
+					DispatchQueue.main.async {
+						primaryButton.setProgress(progress, animated: true)
+						primaryButton.setTitle(self.app.name.map { "Signing \($0)" } ?? "Signing \(progress)")
+					}
 				}
-				
-				let sign = csign.sign(&ipa.value, signingOptions)
-				guard sign.ok() else {
-					throw StorageError.appUnreadable(String(ipa.error))
-				}
-				
-				let outPath = FileManager.default.temporaryDirectory.appendingPathComponent(
-					url.lastPathComponent
-				)
-				
-				let out = ipa.value.save(std.string(outPath.relativePath))
-				guard out.ok() else {
-					throw StorageError.appUnreadable(String(ipa.error))
-				}
-				
+
 				try Storage.shared.addSigned(fileURL: outPath)
-				// haptic or somethign
 				closeSheet()
 			} catch {
+				primaryButton.setProgress(0, animated: false)
 				UIAlertController.showAlert(
 					title: "Failed to sign app", 
 					message: error.localizedDescription, 
@@ -275,6 +257,30 @@ extension SigningViewController {
 				)
 			}
 		}
+	}
+
+	@concurrent private static func sign(
+		_ url: URL,
+		options: csign.SignOptions,
+		progress: @escaping @Sendable (Double) -> Void
+	) async throws -> URL {
+		var ipa = csign.Package.open(std.string(url.relativePath))
+		guard ipa.ok() else {
+			throw StorageError.appUnreadable(String(ipa.error))
+		}
+
+		let sign = csign.sign(&ipa.value, options, progress)
+		guard sign.ok() else {
+			throw StorageError.appUnreadable(String(sign.error))
+		}
+
+		let outPath = FileManager.default.temporaryDirectory.appendingPathComponent(url.lastPathComponent)
+		let out = ipa.value.save(std.string(outPath.relativePath))
+		guard out.ok() else {
+			throw StorageError.appUnreadable(String(out.error))
+		}
+
+		return outPath
 	}
 }
 
@@ -318,7 +324,7 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 		case (0, 0):
 			if let iconCell = cell as? IconCell {
 				iconCell.configure(
-					image: icon,
+					image: ipa.iconImage,
 					title: nil
 				)
 			}
@@ -401,8 +407,11 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 				self.tableView.animatedReloadData()
 			}
 		case (2, 0):
-			/*self.navigationController?.pushViewController(SigningFrameworksViewController(macho: <#csign.MachOInfo#>), animated: true)*/
-			break
+			guard let slice = ipa.slices.first else { return }
+			let controller = SigningFrameworksViewController(macho: slice, mode: .session(signingOptions) { [weak self] options in
+				self?.signingOptions = options
+			})
+			self.navigationController?.pushViewController(controller, animated: true)
 		case (2, 2):
 			let controller = SigningOptionsViewController(mode: .session(signingOptions) { [weak self] options in
 				self?.signingOptions = options

@@ -148,12 +148,24 @@ struct SignOptions {
 	uint32_t sdkVersion = 0;
 	bool fixSlices = false;
 	std::function<void(const std::string&)> log;
+	std::function<void(double)> progress;
 
 	void setLogCallback(void (*callback)(std::string)) {
 		log = callback;
 	}
+
+	void setProgressCallback(void (*callback)(double)) {
+		progress = callback;
+	}
 };
 
 Status sign(Package& pkg, const SignOptions& opts);
+
+#ifdef __BLOCKS__
+inline Status sign(Package& pkg, SignOptions opts, void (^progress)(double)) {
+	opts.progress = [progress](double value) { progress(value); };
+	return sign(pkg, opts);
+}
+#endif
 
 }  // namespace csign
