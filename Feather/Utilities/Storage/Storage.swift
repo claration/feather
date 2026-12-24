@@ -7,6 +7,7 @@
 
 import CoreData
 import Foundation
+import UIKit
 
 @MainActor
 internal final class Storage {
@@ -29,7 +30,7 @@ internal final class Storage {
 	}
 	
 	private func _loadPersistentStoreAggressively() {
-			container.loadPersistentStores { description, error in
+		container.loadPersistentStores { description, error in
 //				if error != nil {
 //					self._destroyStore(at: description.url)
 //					self.container.loadPersistentStores { _, error in
@@ -38,10 +39,11 @@ internal final class Storage {
 //						}
 //					}
 //				}
-			}
 		}
+	}
 	
 	internal func saveChanges() throws {
+		UIImpactFeedbackGenerator(style: .soft).impactOccurred()
 		try context.save()
 	}
 	

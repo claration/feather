@@ -185,6 +185,7 @@ extension SigningViewController {
 		if isExpanded {
 			performPrimaryAction()
 		} else {
+			UIImpactFeedbackGenerator(style: .soft).impactOccurred()
 			expandSheet()
 		}
 	}
@@ -223,7 +224,7 @@ extension SigningViewController {
 	private func performPrimaryAction() {
 		guard primaryButton.isEnabled else { return }
 		primaryButton.isEnabled = false
-		tableView.isUserInteractionEnabled = false
+		self.tableView.isUserInteractionEnabled = false
 
 		Task {
 			defer {
