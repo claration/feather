@@ -204,6 +204,37 @@ extension SigningViewController {
 		}
 	}
 	
+	private func showChangeAlert(
+		title: String,
+		currentValue: String,
+		onConfirm: @escaping (String) -> Void
+	) {
+		let alert = UIAlertController(
+			title: title,
+			message: "",
+			preferredStyle: .alert
+		)
+
+		alert.addTextField { textField in
+			textField.text = currentValue
+			textField.placeholder = currentValue
+			textField.autocapitalizationType = .words
+		}
+
+		alert.addAction(UIAlertAction(title: "Confirm", style: .default) { [weak alert] _ in
+			guard
+				let text = alert?.textFields?.first?.text
+			else {
+				return
+			}
+
+			onConfirm(text)
+		})
+
+		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		self.present(alert, animated: true)
+	}
+	
 	private func performPrimaryAction() {
 		Task {
 			do {
@@ -259,7 +290,7 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 		switch section {
 		case 0: 4
 		case 1: 1
-		case 2: 2
+		case 2: 3
 		default: 0
 		}
 	}
@@ -298,19 +329,30 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 			switch (indexPath.section, indexPath.row) {
 			case (0, 1):
 				content.text = "Name"
-				content.secondaryText = app.name
+				content.secondaryText = String(signingOptions.bundleName).isEmpty 
+				? app.name
+				: String(signingOptions.bundleName)
 			case (0, 2):
 				content.text = "Identifier"
-				content.secondaryText = app.identifier
+				content.secondaryText = String(signingOptions.bundleId).isEmpty 
+				? app.identifier
+				: String(signingOptions.bundleId)
 			case (0, 3):
 				content.text = "Version"
-				content.secondaryText = app.version
+				content.secondaryText = String(signingOptions.bundleVersion).isEmpty 
+				? app.version
+				: String(signingOptions.bundleVersion)
 			case (1, 0):
 				cell.selectionStyle = .none
 				content.text = "Signing"
 			case (2, 0):
+				content.image = SectionIcon(symbolName: "tray.fill", color: .systemGray).image()
 				content.text = "Frameworks & PlugIns"
 			case (2, 1):
+				content.image = SectionIcon(symbolName: "cube.box.fill", color: .systemBrown).image()
+				content.text = "Tweaks"
+			case (2, 2):
+				content.image = SectionIcon(symbolName: "pencil.line", color: .systemBlue).image()
 				content.text = "Properties"
 			default:
 				break
@@ -334,7 +376,34 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 		tableView.deselectRow(at: indexPath, animated: true)
 		
 		switch (indexPath.section, indexPath.row) {
-		case (2, 1):
+		case (0, 1):
+			showChangeAlert(
+				title: "Change Name",
+				currentValue: String(signingOptions.bundleName)
+			) { newValue in
+				self.signingOptions.bundleName = std.string(newValue)
+				self.tableView.animatedReloadData()
+			}
+		case (0, 2):
+			showChangeAlert(
+				title: "Change Identifier",
+				currentValue: String(signingOptions.bundleId)
+			) { newValue in
+				self.signingOptions.bundleId = std.string(newValue)
+				self.tableView.animatedReloadData()
+			}
+		case (0, 3):
+			showChangeAlert(
+				title: "Change Version",
+				currentValue: String(signingOptions.bundleVersion)
+			) { newValue in
+				self.signingOptions.bundleVersion = std.string(newValue)
+				self.tableView.animatedReloadData()
+			}
+		case (2, 0):
+			/*self.navigationController?.pushViewController(SigningFrameworksViewController(macho: <#csign.MachOInfo#>), animated: true)*/
+			break
+		case (2, 2):
 			let controller = SigningOptionsViewController(mode: .session(signingOptions) { [weak self] options in
 				self?.signingOptions = options
 			})

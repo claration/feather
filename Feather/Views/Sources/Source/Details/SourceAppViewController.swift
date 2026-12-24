@@ -69,7 +69,7 @@ internal final class SourceAppViewController: UICollectionViewController {
 		])
 		let detailRows = nonEmptyRows([
 			("Developer", app.developer),
-			("Bundle ID", app.id),
+			("Identifier", app.id),
 			("Updated", date)
 		])
 		

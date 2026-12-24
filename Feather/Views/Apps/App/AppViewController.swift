@@ -131,8 +131,10 @@ extension AppViewController {
 					let signer = String(slice.signerIdentity)
 					content.secondaryText = signer.isEmpty ? "None" : signer
 				case 4:
-					content.text = "Dylibs"
+					content.text = "Frameworks & PlugIns"
 					content.secondaryText = String(slice.dylibs.count)
+					cell.selectionStyle = .default
+					cell.accessoryType = .disclosureIndicator
 				default: break
 				}
 			}
@@ -140,7 +142,6 @@ extension AppViewController {
 			cell.selectionStyle = .default
 			content.text = "Open in Files"
 			content.textProperties.color = .tintColor
-			content.image = .init(systemName: "folder")
 		case (sliceSections.upperBound, let row):
 			let bundle = ipa.embeddedBundles[row]
 			content.text = String(bundle.name)
@@ -160,6 +161,11 @@ extension AppViewController {
 		case (0, 0):
 			let controller = PlistValueViewController(title: "Info.plist", value: ipa.info)
 			self.navigationController?.pushViewController(controller, animated: true)
+		case (sliceSections, 4):
+			if let slice = executableSlice(in: indexPath.section) {
+				let controller = SigningFrameworksViewController(macho: slice)
+				self.navigationController?.pushViewController(controller, animated: true)
+			}
 		case (sliceSections, 5):
 			if let slice = executableSlice(in: indexPath.section) {
 				let controller = PlistValueViewController(title: "Entitlements", value: slice.entitlements)
