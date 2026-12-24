@@ -5,26 +5,28 @@
 //  Created by samsam on 11/29/26.
 //
 
+import SwiftUI
 import UIKit
-import Social
 
-class ShareViewController: SLComposeServiceViewController {
-	
-	override func isContentValid() -> Bool {
-		// Do validation of contentText and/or NSExtensionContext attachments here
-		true
-	}
-	
-	override func didSelectPost() {
-		// This is called after the user selects Post. Do the upload of contentText and/or NSExtensionContext attachments.
+internal final class ShareViewController: UIViewController {
+	internal override func viewDidLoad() {
+		super.viewDidLoad()
 		
-		// Inform the host that we're done, so it un-blocks its UI. Note: Alternatively you could call super's -didSelectPost, which will similarly complete the extension context.
-		self.extensionContext!.completeRequest(returningItems: [], completionHandler: nil)
+		guard let context = extensionContext else { 
+			return 
+		}
+
+		let items = context.inputItems as? [NSExtensionItem] ?? []
+		let content = ShareView(providers: items.flatMap { $0.attachments ?? [] }) { [weak context] in
+			context?.completeRequest(returningItems: nil)
+		}
+
+		let host = UIHostingController(rootView: content)
+		addChild(host)
+		host.view.frame = view.bounds
+		host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		view.addSubview(host.view)
+		host.didMove(toParent: self)
+		preferredContentSize = CGSize(width: 380, height: 200)
 	}
-	
-	override func configurationItems() -> [Any]! {
-		// To add configuration options via table cells at the bottom of the sheet, return an array of SLComposeSheetConfigurationItem here.
-		[]
-	}
-	
 }

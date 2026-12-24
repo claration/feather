@@ -17,7 +17,8 @@ extension Storage {
 			? FileManager.default.signed(uuid)
 			: FileManager.default.unsigned(uuid)
 		
-		try FileManager.default.removeItem(at: appDirectory)		
+		// maybe this will fix that issue of it not working
+		try? FileManager.default.removeItem(at: appDirectory)		
 		
 //		try deleteSourceMetadata(for: app.uuid)
 		

@@ -13,6 +13,10 @@ extension FileManager {
 		self.urls(for: .documentDirectory, in: .userDomainMask).first!
 	}
 	
+	internal var imports: URL {
+		documents.appendingPathComponent("Imports", isDirectory: true)
+	}
+
 	/// Gives apps Signed directory.
 	internal var archives: URL {
 		documents.appendingPathComponent("Archives")

@@ -495,20 +495,14 @@ extension AppsViewController {
 			}
 			
 			Task {
-				await importAndDownloadFromURL(url)
+				await DownloadTaskManager.shared.startDownload(
+					uniqueID: AppsViewController.reuseIdentifier,
+					from: url
+				)
 			}
 		})
 		
 		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
 		present(alert, animated: true)
 	}
-}
-
-// MARK: Imports
-
-fileprivate func importAndDownloadFromURL(_ url: URL) async {
-	await DownloadTaskManager.shared.startDownload(
-		uniqueID: AppsViewController.reuseIdentifier,
-		from: url
-	)
 }

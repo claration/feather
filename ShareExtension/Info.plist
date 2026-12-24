@@ -7,10 +7,16 @@
 		<key>NSExtensionAttributes</key>
 		<dict>
 			<key>NSExtensionActivationRule</key>
-			<string>TRUEPREDICATE</string>
+			<string>SUBQUERY(extensionItems, $item,
+				SUBQUERY($item.attachments, $attachment,
+					ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "com.apple.itunes.ipa" OR
+					ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "thewonderofyou.Feather.ipa" OR
+					ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "thewonderofyou.Feather.tipa"
+				).@count &gt; 0
+			).@count &gt; 0</string>
 		</dict>
-		<key>NSExtensionMainStoryboard</key>
-		<string>MainInterface</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).ShareViewController</string>
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.share-services</string>
 	</dict>

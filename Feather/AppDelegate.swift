@@ -25,6 +25,7 @@ internal final class AppDelegate: UIResponder, UIApplicationDelegate {
 //		}
 		
 		[
+			FileManager.default.imports,
 			FileManager.default.archives,
 			FileManager.default.certificates,
 			FileManager.default.signed,
@@ -75,6 +76,4 @@ internal final class AppDelegate: UIResponder, UIApplicationDelegate {
 		config.delegateClass = SceneDelegate.self
 		return config
 	}
-	
-#warning("TODO: support importing files, use shareextension")
 }

@@ -362,7 +362,7 @@ fileprivate func importFromPaste(_ paste: String?) async throws {
 	}
 }
 
-fileprivate func importFromURL(_ url: URL) async throws {
+internal func importFromURL(_ url: URL) async throws {
 	let data = try await SourceRepositoryCache.shared.repository(for: url) 
 	
 	try await Storage.shared.addSource(url, repository: data)
