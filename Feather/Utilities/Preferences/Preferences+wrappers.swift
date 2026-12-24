@@ -5,6 +5,8 @@
 //  Created by samsam on 12/18/26.
 //
 
+import Foundation
+
 @propertyWrapper
 internal struct Preference<Value> {
 	internal typealias Callback = (Value) -> Void

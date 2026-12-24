@@ -5,6 +5,8 @@
 //  Created by samsam on 12/18/26.
 //
 
+import CsignKit
+
 /// A set of user controlled preferences.
 @MainActor internal enum Preferences {
 	@Preference(key: "Feather.userInterfaceStyle", defaultValue: 0)
@@ -45,9 +47,8 @@
 	
 	// Info.plist edits
 	
-	// 0 == default, unchanged
-	@Preference(key: "Feather.signing.forceMinimumRequirement", defaultValue: 0)
-	internal static var forceMinimumRequirement: Int
+	@Preference(key: "Feather.signing.forceMinimumRequirement", defaultValue: false)
+	internal static var forceMinimumRequirement: Bool
 	
 	@Preference(key: "Feather.signing.forceFilesSharing", defaultValue: false)
 	internal static var forceFilesSharing: Bool
@@ -66,4 +67,109 @@
 	
 	@Preference(key: "Feather.signing.removeUrlSchemes", defaultValue: false)
 	internal static var removeUrlSchemes: Bool
+}
+
+// MARK: Csign
+
+extension csign.SignOptions {
+	@MainActor internal static var defaults: csign.SignOptions {
+		var options = csign.SignOptions()
+		options.removeWatch = Preferences.removeWatch
+		options.removeExtensions = Preferences.removeExtensions
+		options.embedProfiles = Preferences.embedProfiles
+		options.mergeEntitlements = Preferences.mergeEntitlements
+		options.injectExtensions = Preferences.injectExtensions
+		options.fixSlices = Preferences.fixSlices
+		options.forceMinimumRequirement = Preferences.forceMinimumRequirement
+		options.forceFilesSharing = Preferences.forceFilesSharing
+		options.forceItunesFilesSharing = Preferences.forceItunesFilesSharing
+		options.forceProMotion = Preferences.forceProMotion
+		options.forceGameMode = Preferences.forceGameMode
+		options.forceIpadFullscreen = Preferences.forceIpadFullscreen
+		options.removeUrlSchemes = Preferences.removeUrlSchemes
+		return options
+	}
+
+	internal var forceMinimumRequirement: Bool {
+		get { self[plistFlag: "MinimumOSVersion", .string("7.0")] }
+		set { self[plistFlag: "MinimumOSVersion", .string("7.0")] = newValue }
+	}
+
+	internal var forceFilesSharing: Bool {
+		get { self[plistFlag: "UISupportsDocumentBrowser"] }
+		set { self[plistFlag: "UISupportsDocumentBrowser"] = newValue }
+	}
+
+	internal var forceItunesFilesSharing: Bool {
+		get { self[plistFlag: "UIFileSharingEnabled"] }
+		set { self[plistFlag: "UIFileSharingEnabled"] = newValue }
+	}
+
+	internal var forceProMotion: Bool {
+		get { self[plistFlag: "CADisableMinimumFrameDurationOnPhone"] }
+		set { self[plistFlag: "CADisableMinimumFrameDurationOnPhone"] = newValue }
+	}
+
+	internal var forceGameMode: Bool {
+		get { self[plistFlag: "GCSupportsGameMode"] }
+		set { self[plistFlag: "GCSupportsGameMode"] = newValue }
+	}
+
+	internal var forceIpadFullscreen: Bool {
+		get { self[plistFlag: "UIRequiresFullScreen"] }
+		set { self[plistFlag: "UIRequiresFullScreen"] = newValue }
+	}
+
+	internal var removeUrlSchemes: Bool {
+		get { self[plistFlag: "CFBundleURLTypes", .remove] }
+		set { self[plistFlag: "CFBundleURLTypes", .remove] = newValue }
+	}
+
+	private enum _PlistAction {
+		case bool(Bool)
+		case string(String)
+		case remove
+	}
+
+	private subscript(plistFlag key: String, _ action: _PlistAction = .bool(true)) -> Bool {
+		get {
+			guard let edit = infoEdits.last(where: { String($0.path) == key }) else { 
+				return false 
+			}
+
+			switch action {
+			case .bool(let value):
+				return !edit.remove && edit.value.type == .Bool && (edit.value.i != 0) == value
+			case .string(let value):
+				return !edit.remove && edit.value.type == .String && String(edit.value.s) == value
+			case .remove:
+				return edit.remove
+			}
+		}
+		set {
+			guard self[plistFlag: key, action] != newValue else { 
+				return 
+			}
+
+			let remaining = infoEdits.filter { 
+				String($0.path) != key 
+			}
+			
+			infoEdits = .init()
+			for edit in remaining {
+				infoEdits.push_back(edit)
+			}
+
+			guard newValue else { return }
+			let path = std.string(key)
+			switch action {
+			case .bool(let value):
+				infoEdits.push_back(csign.PlistEdit.set(path, csign.Value(value)))
+			case .string(let value):
+				infoEdits.push_back(csign.PlistEdit.set(path, csign.Value(std.string(value))))
+			case .remove:
+				infoEdits.push_back(csign.PlistEdit.del(path))
+			}
+		}
+	}
 }

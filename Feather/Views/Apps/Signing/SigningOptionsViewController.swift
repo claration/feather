@@ -24,6 +24,71 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 	}
 
 	private static let rows: [_OptionRow] = [
+		
+		// MARK: Info.plist edits
+		
+		_OptionRow(
+			title: "Force Minimum Requirement",
+			footer: "Sets the apps minimum requirements to 7.0+.",
+			symbol: "iphone",
+			color: .systemGray,
+			path: \.forceMinimumRequirement,
+			save: { Preferences.forceMinimumRequirement = $0 }
+		),
+
+		_OptionRow(
+			title: "Force File Sharing",
+			footer: "Allows file sharing within the Files app.",
+			symbol: "folder.fill",
+			color: .systemBlue,
+			path: \.forceFilesSharing,
+			save: { Preferences.forceFilesSharing = $0 }
+		),
+		_OptionRow(
+			title: "Force iTunes File Sharing",
+			footer: "Allows file sharing within iTunes & Finder.",
+			symbol: "desktopcomputer",
+			color: .systemBlue,
+			path: \.forceItunesFilesSharing,
+			save: { Preferences.forceItunesFilesSharing = $0 }
+		),
+		_OptionRow(
+			title: "Force Pro Motions",
+			footer: "Allows Pro Motion to be used within the app.",
+			symbol: "speedometer",
+			color: .systemGreen,
+			path: \.forceProMotion,
+			save: { Preferences.forceProMotion = $0 }
+		),
+		_OptionRow(
+			title: "Force Game Mode",
+			footer: "Allows Game Mode to be used within the app.",
+			symbol: "gamecontroller.fill",
+			color: .systemPurple,
+			path: \.forceGameMode,
+			save: { Preferences.forceGameMode = $0 }
+		),
+
+		_OptionRow(
+			title: "Force iPad Fullscreen",
+			footer: "Enables apps to be properly fullscreen on iPads.",
+			symbol: "arrow.up.left.and.arrow.down.right",
+			color: .systemBlue,
+			path: \.forceIpadFullscreen,
+			save: { Preferences.forceIpadFullscreen = $0 }
+		),
+
+		_OptionRow(
+			title: "Remove URL Schemes",
+			footer: "Removes accessible URL schemes within the app.",
+			symbol: "link",
+			color: .systemGray,
+			path: \.removeUrlSchemes,
+			save: { Preferences.removeUrlSchemes = $0 }
+		),
+		
+		// MARK: Bundle edits
+
 		_OptionRow(
 			title: "Remove Watch App",
 			footer: "Strip bundled Apple Watch apps before signing.",
