@@ -70,7 +70,10 @@ extension SigningFrameworksViewController {
 			for: indexPath
 		)
 		
-		let path = indexPath.section == 0 ? macho.dylibs[indexPath.row] : macho.rpaths[indexPath.row]
+		let path = indexPath.section == 0 
+		? macho.dylibs[indexPath.row] 
+		: macho.rpaths[indexPath.row]
+		
 		var content = cell.defaultContentConfiguration()
 		content.text = String(path)
 
@@ -79,12 +82,20 @@ extension SigningFrameworksViewController {
 		toggle.isOn = options?.removeDylibs.contains(path) != true
 		toggle.accessibilityLabel = content.text
 		toggle.addAction(UIAction { [weak self, weak toggle] _ in
-			guard let self, let toggle, var options = self.options else { return }
+			guard 
+				let self, 
+				let toggle, 
+				var options = self.options 
+			else { 
+				return 
+			}
+			
 			if toggle.isOn {
 				options.removeDylibs = .init(options.removeDylibs.filter { $0 != path })
 			} else if !options.removeDylibs.contains(path) {
 				options.removeDylibs.push_back(path)
 			}
+			
 			self.options = options
 			self.onChange?(options)
 		}, for: .valueChanged)
