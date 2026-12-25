@@ -15,14 +15,6 @@
       "state" : {
         "revision" : "0ead44350d2737db384908569c012fe67c421e4d"
       }
-    },
-    {
-      "identity" : "toastview",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/PhilippeWeidmann/ToastView",
-      "state" : {
-        "revision" : "564087d21728dc3dd228b6a46eac7aced00ded3e"
-      }
     }
   ],
   "version" : 2
