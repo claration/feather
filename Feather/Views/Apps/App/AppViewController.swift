@@ -61,7 +61,7 @@ internal final class AppViewController: ThemedTableViewController {
 			iconImageView.widthAnchor.constraint(equalToConstant: size),
 			iconImageView.heightAnchor.constraint(equalToConstant: size),
 		])
-		tableView.tableHeaderView = header
+		self.tableView.tableHeaderView = header
 	}
 }
 

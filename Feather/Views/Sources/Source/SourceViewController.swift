@@ -417,7 +417,7 @@ internal final class SourceViewController: ThemedCollectionViewController {
 				}
 			}
 			
-			navigationController?.pushViewController(detailVC, animated: true)
+			self.navigationController?.pushViewController(detailVC, animated: true)
 		}
 	}
 }
@@ -577,7 +577,7 @@ extension SourceViewController {
 		super.updateContentUnavailableConfiguration(using: state)
 		
 		guard !isLoading else {
-			contentUnavailableConfiguration = nil
+			self.contentUnavailableConfiguration = nil
 			return
 		}
 		
@@ -594,9 +594,9 @@ extension SourceViewController {
 				config.text = "No Results"
 				config.secondaryText = "No apps matched \"\(searchQuery)\"."
 			}
-			contentUnavailableConfiguration = config
+			self.contentUnavailableConfiguration = config
 		} else {
-			contentUnavailableConfiguration = nil
+			self.contentUnavailableConfiguration = nil
 		}
 	}
 }

@@ -412,9 +412,7 @@ Status rewriteTree(Node& dir, const LoadEdits& edits) {
 	return Status();
 }
 
-// Copies the .dylib files and .framework directories into the app's Frameworks/ and returns the paths below
-// Frameworks/ that the executables have to link ("tweak.dylib", "X.framework/X", "X.framework/Versions/A/X").
-Result<std::vector<std::string>> injectIntoFrameworks(Ctx& c, Bundle& app) {
+Result<std::vector<std::string>> injectPaths(Ctx& c, Bundle& app) {
 	if (c.o.injectPaths.empty()) return std::vector<std::string>();
 	LoadEdits rewrite;
 	rewrite.rewrite = [&](const std::string& path) {
@@ -423,8 +421,6 @@ Result<std::vector<std::string>> injectIntoFrameworks(Ctx& c, Bundle& app) {
 	};
 	Node& appRoot = app.root();
 	Node* frameworks = appRoot.child("Frameworks");
-	if (frameworks && !frameworks->isDir()) return fail(appRoot.path() + "/Frameworks is not a directory");
-	if (!frameworks) frameworks = appRoot.make("Frameworks", true);
 	
 	std::vector<std::string> links;
 	for (const std::string& input : c.o.injectPaths) {
@@ -434,8 +430,19 @@ Result<std::vector<std::string>> injectIntoFrameworks(Ctx& c, Bundle& app) {
 		c.say("injecting " + name);
 		
 		std::error_code ec;
-		if (std::filesystem::is_directory(src, ec)) {
-			if (!endsWith(name, ".framework")) return fail("expected a .framework directory: " + input);
+		bool directory = std::filesystem::is_directory(src, ec);
+		if (endsWith(name, ".bundle")) {
+			if (!directory) return fail("expected a .bundle directory: " + input);
+			CS_ASSIGN(Package source, Package::open(src.string()));
+			if (appRoot.child(name)) CS_TRY(appRoot.removeDir(name));
+			CS_TRY(copyTree(source.root(), *appRoot.make(name, true)));
+			continue;
+		}
+
+		if (!frameworks) frameworks = appRoot.make("Frameworks", true);
+		if (!frameworks->isDir()) return fail(appRoot.path() + "/Frameworks is not a directory");
+		if (directory) {
+			if (!endsWith(name, ".framework")) return fail("expected a .framework or .bundle directory: " + input);
 			CS_ASSIGN(Package source, Package::open(src.string()));
 			Bundle framework(source.root());
 			if (!framework.infoNode()) return fail(name + " has no Info.plist");
@@ -452,7 +459,7 @@ Result<std::vector<std::string>> injectIntoFrameworks(Ctx& c, Bundle& app) {
 			links.push_back(framework.layout == Bundle::Versioned ? name + "/Versions/" + framework.root().name + "/" + exe
 							: name + "/" + exe);
 		} else {
-			if (!endsWith(name, ".dylib")) return fail("expected a .dylib file or a .framework directory: " + input);
+			if (!endsWith(name, ".dylib")) return fail("expected a .dylib file, .framework or .bundle directory: " + input);
 			CS_ASSIGN(Bytes data, readFile(src.string()));
 			if (!isMachO(data)) return fail(name + " is not a Mach-O file");
 			Result<size_t> edited = editLoadCommands(data, rewrite);
@@ -690,7 +697,7 @@ Status sign(Package& pkg, const SignOptions& o) {
 		if (o.injectExtensions) c.extLoads.remove.push_back(path);
 	}
 	
-	CS_ASSIGN(std::vector<std::string> injected, injectIntoFrameworks(c, mainBundle));  // placed and rewritten before anything is signed
+	CS_ASSIGN(std::vector<std::string> injected, injectPaths(c, mainBundle));  // placed and rewritten before anything is signed
 	// The executable sits in Contents/MacOS on macOS, so Frameworks/ is one level up, and four for an extension in PlugIns/.
 	const bool macOS = mainBundle.layout == Bundle::Contents;
 	for (const std::string& link : injected) {

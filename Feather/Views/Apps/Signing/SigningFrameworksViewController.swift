@@ -105,4 +105,5 @@ extension SigningFrameworksViewController {
 		cell.contentConfiguration = content
 		return cell
 	}
+	
 }

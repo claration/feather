@@ -47,9 +47,6 @@ internal final class Storage {
 		try context.save()
 	}
 	
-	
-	
-	
 	func clearContext<T: NSManagedObject>(request: NSFetchRequest<T>) {
 		let deleteRequest = NSBatchDeleteRequest(fetchRequest: (request as? NSFetchRequest<NSFetchRequestResult>)!)
 		_ = try? context.execute(deleteRequest)

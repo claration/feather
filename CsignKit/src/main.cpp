@@ -57,7 +57,7 @@ Info.plist:
 
 Tweaks:
 
-  --inject <FILE PATH>       Inject dylibs into inject main binary (repeatable)
+  --inject <FILE PATH>       Add a dylib, framework or resource bundle (repeatable)
   --inject-appex             Force injecting into app extensions
   --rewrite-dylib OLD=NEW    Rewrite another dylib path in binaries (repeatable)
   --remove-dylib OLD         Delete a load command (repeatable)

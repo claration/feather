@@ -60,14 +60,14 @@ internal final class AppsViewController: ThemedCollectionViewController {
 						image: UIImage(systemName: "doc.badge.plus")
 					) { [weak self] _ in
 						guard let self else { return }
-						let pickerVC = UIDocumentPickerViewController(
+						let vc = UIDocumentPickerViewController(
 							forOpeningContentTypes: [.ipa, .tipa], 
 							asCopy: true
 						)
 						
-						pickerVC.delegate = self
-						pickerVC.allowsMultipleSelection = true
-						self.present(pickerVC, animated: true, completion: nil)
+						vc.delegate = self
+						vc.allowsMultipleSelection = true
+						self.present(vc, animated: true, completion: nil)
 					}
 				]
 			)
@@ -75,9 +75,9 @@ internal final class AppsViewController: ThemedCollectionViewController {
 	}()
 
 	private lazy var loadingBarButtonItem: UIBarButtonItem = {
-		let indicator = UIActivityIndicatorView(style: .medium)
-		indicator.startAnimating()
-		return UIBarButtonItem(customView: indicator)
+		let v = UIActivityIndicatorView(style: .medium)
+		v.startAnimating()
+		return UIBarButtonItem(customView: v)
 	}()
 	
 	private lazy var segmentedControl: UISegmentedControl = {

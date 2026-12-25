@@ -21,24 +21,13 @@
 	return sharedInstance;
 }
 
-static int fe_copy_data(struct archive *ar, struct archive *aw) {
-	int r;
-	const void *buff;
-	size_t size;
-	la_int64_t offset;
+static NSError *fe_archive_error(struct archive *archive, NSString *fallback) {
+	const char *message = archive_error_string(archive);
+	NSString *reason = message ? [NSString stringWithUTF8String:message] : nil;
 	
-	for (;;) {
-		r = (int)archive_read_data_block(ar, &buff, &size, &offset);
-		if (r == ARCHIVE_EOF)
-			return ARCHIVE_OK;
-		if (r < ARCHIVE_OK)
-			return r;
-		
-		la_ssize_t write_result = archive_write_data_block(aw, buff, size, offset);
-		if (write_result < ARCHIVE_OK) {
-			return (int)write_result;
-		}
-	}
+	return [NSError errorWithDomain:@"FEArchiveErrorDomain" 
+							   code:-2 
+						   userInfo:@{NSLocalizedDescriptionKey: reason ?: fallback}];
 }
 
 - (BOOL)extractFileAtURL:(NSURL *)sourceURL 
@@ -64,111 +53,146 @@ static int fe_copy_data(struct archive *ar, struct archive *aw) {
 	}
 }
 
+- (NSArray<NSURL *> *)extractTweaksAtURL:(NSURL *)sourceURL
+						toDestinationURL:(NSURL *)destinationURL
+								   error:(NSError **)error {
+	if (![self extractFileAtURL:sourceURL toDestinationURL:destinationURL error:error]) return nil;
+
+	NSMutableArray<NSURL *> *tweaks = [NSMutableArray array];
+	NSArray *paths = @[@"Frameworks", @"MobileSubstrate/DynamicLibraries", @"Application Support"];
+	for (NSString *library in @[@"Library", @"var/jb/Library"]) {
+		NSURL *root = [destinationURL URLByAppendingPathComponent:library];
+		for (NSString *path in paths) {
+			BOOL applicationSupport = [path isEqualToString:@"Application Support"];
+			NSURL *directory = [root URLByAppendingPathComponent:path];
+			NSDirectoryEnumerator *entries = [NSFileManager.defaultManager
+				enumeratorAtURL:directory
+				includingPropertiesForKeys:@[NSURLFileResourceTypeKey]
+				options:NSDirectoryEnumerationSkipsHiddenFiles
+				errorHandler:nil];
+
+			for (NSURL *url in entries) {
+				NSURLFileResourceType kind;
+				if (![url getResourceValue:&kind forKey:NSURLFileResourceTypeKey error:nil]) continue;
+				BOOL bundle = applicationSupport && [url.pathExtension isEqualToString:@"bundle"];
+				if ([kind isEqualToString:NSURLFileResourceTypeDirectory] && (bundle || [url.pathExtension isEqualToString:@"framework"])) {
+					[tweaks addObject:url];
+					[entries skipDescendants];
+				} else if ([url.pathExtension isEqualToString:@"dylib"] && [kind isEqualToString:NSURLFileResourceTypeRegular]) {
+					[tweaks addObject:url];
+				}
+			}
+		}
+	}
+
+	if (!tweaks.count) {
+		NSString *reason = [NSString stringWithFormat:@"No dylibs, frameworks or bundles found in %@.", sourceURL.lastPathComponent];
+		if (error) *error = [NSError errorWithDomain:@"FEArchiveErrorDomain" code:-4 userInfo:@{NSLocalizedDescriptionKey: reason}];
+		return nil;
+	}
+	return [tweaks sortedArrayUsingDescriptors:@[[NSSortDescriptor sortDescriptorWithKey:@"path" ascending:YES]]];
+}
+
 - (BOOL)extractArchiveAtPath:(NSString *)archivePath toPath:(NSString *)destPath error:(NSError **)error {
+	if (![NSFileManager.defaultManager createDirectoryAtPath:destPath 
+								 withIntermediateDirectories:YES 
+												  attributes:nil 
+													   error:error]) 
+		return NO;
+	
+	char resolved[PATH_MAX];
+	
+	if (!realpath(destPath.fileSystemRepresentation, resolved)) {
+		if (error) *error = [NSError errorWithDomain:NSPOSIXErrorDomain code:errno userInfo:nil];
+		return NO;
+	}
+	
+	NSString *root = [NSString stringWithUTF8String:resolved];
 	struct archive *a = archive_read_new();
 	archive_read_support_format_all(a);
 	archive_read_support_filter_all(a);
 	
-	struct archive *ext = archive_write_disk_new();
-	int flags =
-	  ARCHIVE_EXTRACT_TIME
-	| ARCHIVE_EXTRACT_PERM
-	| ARCHIVE_EXTRACT_ACL
-	| ARCHIVE_EXTRACT_FFLAGS;
+	int flags = ARCHIVE_EXTRACT_TIME 
+	| ARCHIVE_EXTRACT_PERM 
+	| ARCHIVE_EXTRACT_SECURE_SYMLINKS 
+	| ARCHIVE_EXTRACT_SECURE_NODOTDOT;
 	
-	archive_write_disk_set_options(ext, flags);
-	archive_write_disk_set_standard_lookup(ext);
-	
-	if (archive_read_open_filename(a, archivePath.fileSystemRepresentation, 10240) != ARCHIVE_OK) {
-		if (error) {
-			*error = [NSError errorWithDomain:@"FEArchiveErrorDomain" code:-2 userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithUTF8String:archive_error_string(a)]}];
-		}
-		archive_read_free(a);
-		archive_write_free(ext);
-		return NO;
-	}
-	
-	BOOL success = YES;
+	// objc is so ugly what the fuck
 	struct archive_entry *entry;
-	
-	while (archive_read_next_header(a, &entry) == ARCHIVE_OK) {
-		const char *currentFileName = archive_entry_pathname(entry);
-		if (!currentFileName) continue;
-		
-		NSString *currentFile = [NSString stringWithUTF8String:currentFileName];
-		NSString *fullOutputPath = [destPath stringByAppendingPathComponent:currentFile];
-		archive_entry_set_pathname(entry, fullOutputPath.fileSystemRepresentation);
-		
-		int r = archive_write_header(ext, entry);
-		if (r < ARCHIVE_OK) {
-		} else if (archive_entry_size(entry) > 0) {
-			r = fe_copy_data(a, ext);
-			if (r < ARCHIVE_OK) {
-				success = NO;
-				break;
-			}
+	int status = archive_read_open_filename(a, archivePath.fileSystemRepresentation, 10240);
+	while (status == ARCHIVE_OK && (status = archive_read_next_header(a, &entry)) == ARCHIVE_OK) {
+		const char *name = archive_entry_pathname(entry);
+		NSString *path = name ? [NSString stringWithUTF8String:name] : nil;
+		if (!path.length || path.isAbsolutePath || [path.pathComponents containsObject:@".."]) {
+			status = ARCHIVE_FATAL;
+			break;
 		}
-		archive_write_finish_entry(ext);
+
+		if (archive_entry_hardlink(entry)) continue;
+		mode_t type = archive_entry_filetype(entry);
+		if (type == AE_IFLNK) {
+			const char *target = archive_entry_symlink(entry);
+			NSString *link = target ? [NSString stringWithUTF8String:target] : nil;
+			if (!link.length || link.isAbsolutePath || [link.pathComponents containsObject:@".."]) continue;
+		} else if (type != AE_IFDIR && type != AE_IFREG) {
+			continue;
+		}
+
+		NSString *output = [root stringByAppendingPathComponent:path];
+		archive_entry_set_pathname(entry, output.fileSystemRepresentation);
+		status = archive_read_extract(a, entry, flags);
+	}
+
+	if (status != ARCHIVE_EOF && error) {
+		*error = fe_archive_error(a, @"Could not extract the archive.");
 	}
 	
-	archive_read_close(a);
 	archive_read_free(a);
-	archive_write_close(ext);
-	archive_write_free(ext);
-	
-	return success;
+	return status == ARCHIVE_EOF;
 }
 
 - (BOOL)extractDebFileAtPath:(NSString *)debPath toPath:(NSString *)destPath error:(NSError **)error {
 	struct archive *a = archive_read_new();
-	archive_read_support_format_all(a);
-	archive_read_support_filter_all(a);
+	archive_read_support_format_ar(a);
 	
 	if (archive_read_open_filename(a, debPath.fileSystemRepresentation, 10240) != ARCHIVE_OK) {
-		if (error) {
-			*error = [NSError errorWithDomain:@"FEArchiveErrorDomain" code:-3 userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithUTF8String:archive_error_string(a)]}];
-		}
+		if (error) *error = fe_archive_error(a, @"Could not open the Debian package.");
 		archive_read_free(a);
 		return NO;
 	}
-	
-	BOOL foundDataTar = NO;
+
+	BOOL success = NO;
 	struct archive_entry *entry;
-	
 	while (archive_read_next_header(a, &entry) == ARCHIVE_OK) {
 		const char *name = archive_entry_pathname(entry);
-		if (name && strncmp(name, "data.tar", 8) == 0) {
-			foundDataTar = YES;
-			
-			NSString *tempTarPath = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithUTF8String:name]];
-			
-			FILE *f = fopen(tempTarPath.fileSystemRepresentation, "wb");
-			if (f) {
-				const void *buff;
-				size_t size;
-				la_int64_t offset;
-				int r;
-				while ((r = archive_read_data_block(a, &buff, &size, &offset)) == ARCHIVE_OK) {
-					fwrite(buff, 1, size, f);
-				}
-				fclose(f);
-				
-				[self extractArchiveAtPath:tempTarPath toPath:destPath error:nil];
-				[[NSFileManager defaultManager] removeItemAtPath:tempTarPath error:nil];
-			}
-			break;
+		if (!name || (strcmp(name, "data.tar") && strncmp(name, "data.tar.", 9))) continue;
+
+		NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+		int fd = open(path.fileSystemRepresentation, O_WRONLY | O_CREAT | O_EXCL, 0600);
+		if (fd < 0) {
+			if (error) *error = [NSError errorWithDomain:NSPOSIXErrorDomain 
+													code:errno 
+												userInfo:nil];
+			archive_read_free(a);
+			return NO;
 		}
+
+		int result = archive_read_data_into_fd(a, fd);
+		close(fd);
+		if (result == ARCHIVE_OK) {
+			success = [self extractArchiveAtPath:path toPath:destPath error:error];
+		} else if (error) {
+			*error = fe_archive_error(a, @"Could not read data.tar from the Debian package.");
+		}
+		
+		[[NSFileManager defaultManager] removeItemAtPath:path error:nil];
+		archive_read_free(a);
+		return success;
 	}
-	
-	archive_read_close(a);
+
+	if (error) *error = fe_archive_error(a, @"Could not find data.tar inside the Debian package.");
 	archive_read_free(a);
-	
-	if (!foundDataTar && error) {
-		*error = [NSError errorWithDomain:@"FEArchiveErrorDomain" code:-4 userInfo:@{NSLocalizedDescriptionKey: @"Could not find data.tar inside the .deb package."}];
-		return NO;
-	}
-	
-	return foundDataTar;
+	return NO;
 }
 
 - (BOOL)createZipArchiveFromURL:(NSURL *)sourceURL 
@@ -177,7 +201,9 @@ static int fe_copy_data(struct archive *ar, struct archive *aw) {
 	
 	if (!sourceURL.isFileURL || !destinationURL.isFileURL) {
 		if (error) {
-			*error = [NSError errorWithDomain:@"FEArchiveErrorDomain" code:-5 userInfo:@{NSLocalizedDescriptionKey: @"Invalid file URLs provided for archiving."}];
+			*error = [NSError errorWithDomain:@"FEArchiveErrorDomain" 
+										 code:-5 
+									 userInfo:@{NSLocalizedDescriptionKey: @"Invalid file URLs provided for archiving."}];
 		}
 		return NO;
 	}
@@ -189,7 +215,9 @@ static int fe_copy_data(struct archive *ar, struct archive *aw) {
 	archive_write_set_format_zip(a);
 	if (archive_write_open_filename(a, destPath.fileSystemRepresentation) != ARCHIVE_OK) {
 		if (error) {
-			*error = [NSError errorWithDomain:@"FEArchiveErrorDomain" code:-6 userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithUTF8String:archive_error_string(a)]}];
+			*error = [NSError errorWithDomain:@"FEArchiveErrorDomain" 
+										 code:-6 
+									 userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithUTF8String:archive_error_string(a)]}];
 		}
 		archive_write_free(a);
 		return NO;
@@ -200,7 +228,9 @@ static int fe_copy_data(struct archive *ar, struct archive *aw) {
 	
 	if (archive_read_disk_open(disk, sourcePath.fileSystemRepresentation) != ARCHIVE_OK) {
 		if (error) {
-			*error = [NSError errorWithDomain:@"FEArchiveErrorDomain" code:-7 userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithUTF8String:archive_error_string(disk)]}];
+			*error = [NSError errorWithDomain:@"FEArchiveErrorDomain" 
+										 code:-7 
+									 userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithUTF8String:archive_error_string(disk)]}];
 		}
 		archive_read_free(disk);
 		archive_write_free(a);

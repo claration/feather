@@ -11,9 +11,11 @@ import CsignKit
 internal final class SigningViewController: UIViewController {
 	private var isExpanded = false
 	private var signingOptions = csign.SignOptions.defaults
+	private var tweakPaths: [URL] = []
 
 	private let app: AppInfoPresentable
 	private let ipa: csign.AppInfo
+	private let workspaceDirectory: URL
 
 	// MARK: Views
 
@@ -80,7 +82,21 @@ internal final class SigningViewController: UIViewController {
 	internal init(app: AppInfoPresentable, info: csign.AppInfo) {
 		self.app = app
 		self.ipa = info
+		
+		self.workspaceDirectory = FileManager.default
+			.temporaryDirectory
+			.appendingPathComponent("build-\(UUID().uuidString)")
+		
+		try? FileManager.default.createDirectory(
+			at: self.workspaceDirectory, 
+			withIntermediateDirectories: true
+		)
+		
 		super.init(nibName: nil, bundle: nil)
+	}
+	
+	deinit {
+		try? FileManager.default.removeItem(at: self.workspaceDirectory)
 	}
 
 	@available(*, unavailable)
@@ -153,13 +169,13 @@ internal final class SigningViewController: UIViewController {
 		
 		self.navigationController?.setNavigationBarHidden(false, animated: false)
 		
-		if let sheet = self.navigationController?.sheetPresentationController {
-			sheet.animateChanges {
-				sheet.detents = [.large()]
-				sheet.selectedDetentIdentifier = .large
-				sheet.prefersScrollingExpandsWhenScrolledToEdge = true
-				sheet.prefersGrabberVisible = false
-				sheet.preferredCornerRadius = nil
+		if let s = self.navigationController?.sheetPresentationController {
+			s.animateChanges {
+				s.detents = [.large()]
+				s.selectedDetentIdentifier = .large
+				s.prefersScrollingExpandsWhenScrolledToEdge = true
+				s.prefersGrabberVisible = false
+				s.preferredCornerRadius = nil
 			}
 		}
 		
@@ -227,10 +243,6 @@ extension SigningViewController {
 		self.tableView.isUserInteractionEnabled = false
 
 		Task {
-			defer {
-				primaryButton.isEnabled = true
-				tableView.isUserInteractionEnabled = true
-			}
 			do {
 				guard 
 					let directory = Storage.shared.getUuidDirectory(for: app),
@@ -239,10 +251,18 @@ extension SigningViewController {
 					throw StorageError.appDoesntExist
 				}
 				
-				nonisolated(unsafe) let options = signingOptions
+				nonisolated(unsafe) var options = signingOptions
+				let hasDebs = tweakPaths.contains { $0.pathExtension.lowercased() == "deb" }
+				if hasDebs {
+					primaryButton.setProgress(0.1, animated: true)
+					primaryButton.setTitle("Extracting Tweaks...")
+				}
+
+				try await Self.extractTweaks(filePaths: tweakPaths, options: &options)
+
 				let outPath = try await Self.sign(url, options: options) { [primaryButton] progress in
 					DispatchQueue.main.async {
-						primaryButton.setProgress(progress, animated: true)
+						primaryButton.setProgress(hasDebs ? 0.1 + 0.9 * progress : progress, animated: true)
 						primaryButton.setTitle(self.app.name.map { "Signing \($0)" } ?? "Signing \(progress)")
 					}
 				}
@@ -250,13 +270,45 @@ extension SigningViewController {
 				try Storage.shared.addSigned(fileURL: outPath)
 				closeSheet()
 			} catch {
-				primaryButton.setProgress(0, animated: false)
+				primaryButton.isEnabled = true
+				tableView.isUserInteractionEnabled = true
+				primaryButton.setTitle(app.name.map { "Sign \($0)" } ?? "Sign")
+				primaryButton.setProgress(0, animated: true)
+				
 				UIAlertController.showAlert(
 					title: "Failed to sign app", 
 					message: error.localizedDescription, 
 					on: self
 				)
 			}
+		}
+	}
+	
+	@concurrent private static func extractTweaks(
+		filePaths urls: [URL],
+		options: inout csign.SignOptions
+	) async throws {
+		guard !urls.isEmpty else { return }
+		var paths = urls.map { [$0] }
+
+		try await withThrowingTaskGroup(of: (Int, [URL]).self) { group in
+			for (index, url) in urls.enumerated() where url.pathExtension.lowercased() == "deb" {
+				group.addTask {
+					try Task.checkCancellation()
+					let directory = url.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+					let tweaks = try FEArchive.sharedInstance().extractTweaks(url, to: directory)
+					return (index, tweaks)
+				}
+			}
+
+			for try await (index, tweaks) in group {
+				paths[index] = tweaks
+			}
+		}
+
+		var names = Set<String>()
+		for url in paths.joined() where names.insert(url.lastPathComponent).inserted {
+			options.injectPaths.push_back(std.string(url.path))
 		}
 	}
 
@@ -409,12 +461,25 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 			}
 		case (2, 0):
 			guard let slice = ipa.slices.first else { return }
-			let controller = SigningFrameworksViewController(macho: slice, mode: .session(signingOptions) { [weak self] options in
+			let controller = SigningFrameworksViewController(
+				macho: slice, 
+				mode: .session(signingOptions)
+			{ [weak self] options in
 				self?.signingOptions = options
 			})
 			self.navigationController?.pushViewController(controller, animated: true)
+		case (2, 1):
+			let controller = SigningTweaksViewController(
+				tweakPaths: tweakPaths,
+				using: workspaceDirectory
+			) { [weak self] paths in
+				self?.tweakPaths = paths
+			}
+			self.navigationController?.pushViewController(controller, animated: true)
 		case (2, 2):
-			let controller = SigningOptionsViewController(mode: .session(signingOptions) { [weak self] options in
+			let controller = SigningOptionsViewController(
+				mode: .session(signingOptions) 
+			{ [weak self] options in
 				self?.signingOptions = options
 			})
 			self.navigationController?.pushViewController(controller, animated: true)

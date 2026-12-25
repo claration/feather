@@ -31,7 +31,13 @@ internal final class TabBarController: UITabBarController {
 		
 		let sources = createNavigation(
 			with: "Sources",
-			using: UIImage(systemName: "globe.desk.fill"),
+			using: UIImage(systemName: {
+				if #available(iOS 16.0, *) {
+					"globe.desk.fill"
+				} else {
+					"books.vertical.fill"
+				}
+			}()),
 			controller: SourcesViewController(collectionViewLayout: .gridLayout()),
 		)
 		

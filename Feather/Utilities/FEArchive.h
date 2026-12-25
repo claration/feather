@@ -15,7 +15,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (BOOL)extractFileAtURL:(NSURL *)sourceURL 
 		toDestinationURL:(NSURL *)destinationURL 
-				   error:(NSError **)error;
+				   error:(NSError **)error NS_SWIFT_NAME(extract(_:to:));
+
+- (nullable NSArray<NSURL *> *)extractTweaksAtURL:(NSURL *)sourceURL
+								toDestinationURL:(NSURL *)destinationURL
+										   error:(NSError **)error NS_SWIFT_NAME(extractTweaks(_:to:));
 
 - (BOOL)createZipArchiveFromURL:(NSURL *)sourceURL 
 			   toDestinationURL:(NSURL *)destinationURL 
