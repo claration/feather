@@ -414,8 +414,12 @@ extension AppsViewController {
 		}
 		
 		withAppInfo(for: id) { [weak self] info in
-			let controller = SigningViewController(app: app, info: info)
-			let nc = UINavigationController(rootViewController: controller)
+			let nc = UINavigationController(
+				rootViewController: SigningViewController(
+					app: app,
+					info: info
+				)
+			)
 			nc.modalPresentationStyle = .pageSheet
 
 			if let s = nc.sheetPresentationController {

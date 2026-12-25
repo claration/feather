@@ -50,7 +50,7 @@ extension SettingsAppearanceViewController {
 			control.selectedSegmentIndex = UIUserInterfaceStyle.allCases.firstIndex(
 				of: UIUserInterfaceStyle(rawValue: Preferences.userInterfaceStyle)!
 			)!
-			control.addTarget(self, action: #selector(appearanceChanged(_:)), for: .valueChanged)
+			control.addTarget(self, action: #selector(setAppearance(_:)), for: .valueChanged)
 			
 			cell.accessoryView = control
 			control.sizeToFit()
@@ -68,7 +68,7 @@ extension SettingsAppearanceViewController {
 	
 	// MARK: Actions
 	
-	@objc private func appearanceChanged(_ sender: UISegmentedControl) {
+	@objc private func setAppearance(_ sender: UISegmentedControl) {
 		let style = UIUserInterfaceStyle.allCases[sender.selectedSegmentIndex]
 		Preferences.userInterfaceStyle = style.rawValue
 		

@@ -15,15 +15,6 @@ internal final class AppDelegate: UIResponder, UIApplicationDelegate {
 		_ application: UIApplication,
 		didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
 	) -> Bool {
-//		#warning("TODO: move this to a better spot, like pairing screen")
-//		UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, error in
-//			if granted {
-//				print("Notification permission granted.")
-//			} else if let error = error {
-//				print("Notification permission error: \(error)")
-//			}
-//		}
-		
 		[
 			FileManager.default.imports,
 			FileManager.default.archives,

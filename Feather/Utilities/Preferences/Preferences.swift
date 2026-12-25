@@ -9,8 +9,54 @@ import CsignKit
 
 /// A set of user controlled preferences.
 @MainActor internal enum Preferences {
+	
+	// MARK: Appearance
+	
 	@Preference(key: "Feather.userInterfaceStyle", defaultValue: 0)
 	internal static var userInterfaceStyle: Int
+	
+	@Preference(key: "Feather.shouldTintIcons", defaultValue: false)
+	internal static var shouldTintIcons: Bool
+	
+	@Preference(key: "Feather.shouldChangeIconsBasedOffStyle", defaultValue: false)
+	internal static var shouldChangeIconsBasedOffStyle: Bool
+	
+	@Preference(key: "Feather.storeCellAppearance", defaultValue: 0)
+	internal static var storeCellAppearance: Int
+	
+	// WHY IS THIS A STRING.
+	@Preference(key: "Feather.userTintColor", defaultValue: "#848ef9")
+	internal static var userTintColor: String
+	
+	// MARK: Certificates
+	
+	// WHY IS THIS LOWERCASE.
+	@Preference(key: "feather.selectedCert", defaultValue: 0)
+	internal static var selectedCert: Int
+	
+	// MARK: Installation
+	
+	@Preference(key: "Feather.installationMethod", defaultValue: 0)
+	internal static var installationMethod: Int
+	
+	@Preference(key: "Feather.ipFix", defaultValue: false)
+	internal static var forceLocalhostAddress: Bool
+	
+	@Preference(key: "Feather.serverMethod", defaultValue: 0)
+	internal static var serverMethod: Int
+	
+	@Preference(key: "Feather.installation.remoteUrl", defaultValue: "https://api.palera.in")
+	internal static var serverRemoteUrl: String
+	
+	// MARK: Archive
+	
+	@Preference(key: "Feather.compressionLevel", defaultValue: 0)
+	internal static var compressionLevel: Int
+	
+	// MARK: Onboarding
+	
+	@Preference(key: "Feather.showOnboarding", defaultValue: true)
+	internal static var showOnboarding: Bool
 	
 	// MARK: Signing Options
 	

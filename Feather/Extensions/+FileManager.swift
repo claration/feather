@@ -46,9 +46,14 @@ extension FileManager {
 	internal var certificates: URL {
 		documents.appendingPathComponent("Certificates")
 	}
+	
 	/// Gives apps Certificates directory with a UUID appending path.
 	internal func certificates(_ uuid: String) -> URL {
 		certificates.appendingPathComponent(uuid)
+	}
+	
+	internal func pairingFile() -> URL {
+		documents.appendingPathComponent("pairingFile.plist")
 	}
 }
 

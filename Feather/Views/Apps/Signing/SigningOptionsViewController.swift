@@ -191,9 +191,8 @@ extension SigningOptionsViewController {
 
 		let toggle = UISwitch()
 		toggle.isOn = options[keyPath: row.path]
-		toggle.accessibilityLabel = row.title
 		toggle.addAction(UIAction { [weak self, weak toggle] _ in
-			guard 
+			guard
 				let self,
 				let toggle 
 			else { 

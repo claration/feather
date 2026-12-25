@@ -22,15 +22,13 @@ internal final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 		
 		let window = UIWindow(windowScene: windowScene)
 		window.rootViewController = TabBarController()
-		
-		if 
-			let data = UserDefaults.standard.data(forKey: "Feather.userTintColor"),
-			let color = try? NSKeyedUnarchiver.unarchivedObject(ofClass: UIColor.self, from: data) 
-		{
-			window.tintColor = color
-		} else {
-			window.tintColor = UIColor(red: 132/255.0, green: 142/255.0, blue: 249/255.0, alpha: 1.0)
-		}
+		#warning("TODO: tint colr picker")
+		window.tintColor = UIColor(
+			red: 132/255.0,
+			green: 142/255.0, 
+			blue: 249/255.0, 
+			alpha: 1.0
+		)
 		
 		window.overrideUserInterfaceStyle = UIUserInterfaceStyle(
 			rawValue: Preferences.userInterfaceStyle
@@ -41,7 +39,7 @@ internal final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 		self.window = window
 		handleURLs(connectionOptions.urlContexts.map(\.url))
 	}
-
+	
 	internal func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
 		handleURLs(URLContexts.map(\.url))
 	}

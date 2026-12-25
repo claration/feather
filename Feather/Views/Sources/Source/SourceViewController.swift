@@ -9,7 +9,6 @@ import UIKit
 import CoreData
 import Nuke
 import AltSourceKit
-import ToastView
 
 internal final class SourceViewController: ThemedCollectionViewController {
 

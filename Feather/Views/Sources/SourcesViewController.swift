@@ -9,7 +9,6 @@ import UIKit
 import CoreData
 import Nuke
 import AltSourceKit
-import ToastView
 
 internal final class SourcesViewController: ThemedCollectionViewController {
 	
@@ -112,18 +111,14 @@ extension SourcesViewController {
 	}
 	
 	internal override func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-		guard 
-			let cell = collectionView.dequeueReusableCell(
-				withReuseIdentifier: SourceCell.reuseIdentifier, 
-				for: indexPath
-			) as? SourceCell 
-		else {
+		guard let cell = collectionView.dequeueReusableCell(
+			withReuseIdentifier: SourceCell.reuseIdentifier, 
+			for: indexPath
+		) as? SourceCell else {
 			return UICollectionViewCell()
 		}
 		
-		cell.configure(
-			with: fetchedResultsController.object(at: indexPath)
-		)
+		cell.configure(with: fetchedResultsController.object(at: indexPath))
 		
 		return cell
 	}
@@ -223,9 +218,9 @@ extension SourcesViewController {
 				config.secondaryText = "Add a source to start browsing applications."
 			}
 			
-			contentUnavailableConfiguration = config
+			self.contentUnavailableConfiguration = config
 		} else {
-			contentUnavailableConfiguration = nil
+			self.contentUnavailableConfiguration = nil
 		}
 	}
 }
