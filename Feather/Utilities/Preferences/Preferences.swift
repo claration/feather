@@ -68,8 +68,8 @@ import CsignKit
 	// Bundle edits
 	
 	// TODO: 0 == default, 1 == adhoc, 2 == modify
-	@Preference(key: "Feather.signing.shouldSignAdhoc", defaultValue: false)
-	internal static var shouldSignAdhoc: Bool
+	@Preference(key: "Feather.signing.signingType", defaultValue: 0)
+	internal static var signingType: Int
 
 	@Preference(key: "Feather.signing.removeWatch", defaultValue: false)
 	internal static var removeWatch: Bool
@@ -131,6 +131,7 @@ extension csign.SignOptions {
 		options.mergeEntitlements = Preferences.mergeEntitlements
 		options.injectExtensions = Preferences.injectExtensions
 		options.fixSlices = Preferences.fixSlices
+		options.forceSdkVersion = Preferences.forceSdkVersion
 		options.forceMinimumRequirement = Preferences.forceMinimumRequirement
 		options.forceFilesSharing = Preferences.forceFilesSharing
 		options.forceItunesFilesSharing = Preferences.forceItunesFilesSharing
@@ -143,6 +144,11 @@ extension csign.SignOptions {
 			print("[csign] \(String(message))")
 		}
 		return options
+	}
+
+	internal var forceSdkVersion: Int {
+		get { Int(sdkVersion >> 16) }
+		set { sdkVersion = UInt32(UInt16(exactly: newValue) ?? 0) << 16 }
 	}
 
 	internal var forceMinimumRequirement: Bool {

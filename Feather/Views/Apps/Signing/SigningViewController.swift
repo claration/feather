@@ -19,8 +19,14 @@ internal final class SigningViewController: UIViewController {
 	
 	private var isExpanded = false
 	private var signingOptions = csign.SignOptions.defaults
+	private var signingType = Preferences.signingType
 	private var selectedCert = Preferences.selectedCert
 	private var tweakPaths: [URL] = []
+
+	private var selectedCertificate: CertificatePair? {
+		guard let certs = fetchedResultsController.fetchedObjects, certs.indices.contains(selectedCert) else { return nil }
+		return certs[selectedCert]
+	}
 
 	private let app: AppInfoPresentable
 	private let ipa: csign.AppInfo
@@ -260,10 +266,8 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 			cell.accessoryType = .none
 			cell.selectionStyle = .none
 			
-			if let certificateCell = cell as? CertificateCell {
-				if let cert = fetchedResultsController.fetchedObjects?[selectedCert] {
-					certificateCell.configure(with: cert, isSelected: true)
-				}
+			if let certificateCell = cell as? CertificateCell, let selectedCertificate {
+				certificateCell.configure(with: selectedCertificate, isSelected: true)
 			}
 		default:
 			var content = cell.defaultContentConfiguration()
@@ -356,10 +360,11 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 			self.navigationController?.pushViewController(controller, animated: true)
 		case (2, 2):
 			let controller = SigningOptionsViewController(
-				mode: .session(signingOptions) 
-			{ [weak self] options in
-				self?.signingOptions = options
-			})
+				mode: .session(signingOptions, signingType: signingType) { [weak self] options, signingType in
+					self?.signingOptions = options
+					self?.signingType = signingType
+				}
+			)
 			self.navigationController?.pushViewController(controller, animated: true)
 		default:
 			break
@@ -434,6 +439,21 @@ extension SigningViewController {
 				}
 				
 				nonisolated(unsafe) var options = signingOptions
+				let certificate: CertificatePair?
+				if signingType == 1 {
+					certificate = nil
+				} else {
+					guard
+						let cert = selectedCertificate,
+						let certURL = Storage.shared.getFile(.certificate, from: cert),
+						let provURL = Storage.shared.getFile(.provision, from: cert)
+					else {
+						throw StorageError.certificateInvalid("Select a certificate and provisioning profile in Settings.")
+					}
+					certificate = cert
+					try await Self.loadCertificate(certURL, profile: provURL, password: cert.password, options: &options)
+				}
+
 				let hasDebs = tweakPaths.contains { $0.pathExtension.lowercased() == "deb" }
 				if hasDebs {
 					primaryButton.setProgress(0.1, animated: true)
@@ -449,7 +469,7 @@ extension SigningViewController {
 					}
 				}
 
-				try Storage.shared.addSigned(fileURL: outPath)
+				try Storage.shared.addSigned(fileURL: outPath, certificate: certificate)
 				closeSheet()
 			} catch {
 				primaryButton.isEnabled = true
@@ -466,6 +486,17 @@ extension SigningViewController {
 		}
 	}
 	
+	@concurrent private static func loadCertificate(
+		_ certURL: URL,
+		profile provURL: URL,
+		password: String?,
+		options: inout csign.SignOptions
+	) async throws {
+		let (identity, profile) = try csign.readCertificate(certURL: certURL, provURL: provURL, password: password)
+		options.identity = identity
+		options.profiles = .init([profile])
+	}
+
 	@concurrent private static func extractTweaks(
 		filePaths urls: [URL],
 		options: inout csign.SignOptions
@@ -499,18 +530,6 @@ extension SigningViewController {
 		options: csign.SignOptions,
 		progress: @escaping @Sendable (Double) -> Void
 	) async throws -> URL {
-		
-		
-		
-//		guard
-//			let cert = fetchedResultsController.fetchedObjects?[selectedCert],
-//			let provURL = Storage.shared.getFile(.provision, from: cert),
-//			let certURL = Storage.shared.getFile(.certificate, from: cert) 
-//		else {
-//			throw StorageError.appInvalid
-//		}
-		
-		
 		var ipa = csign.Package.open(std.string(url.relativePath))
 		guard ipa.ok() else {
 			throw StorageError.appUnreadable(String(ipa.error))

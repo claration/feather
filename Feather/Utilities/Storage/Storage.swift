@@ -92,6 +92,7 @@ internal enum StorageError: Error, LocalizedError {
 	case appDoesntExist
 	case appInvalid
 	case appUnreadable(String)
+	case certificateInvalid(String)
 	case batchImportFailed([URL])
 
 	internal var errorDescription: String? {
@@ -106,6 +107,8 @@ internal enum StorageError: Error, LocalizedError {
 			return "This app has invalid metadata."
 		case .appUnreadable(let reason):
 			return "This app could not be read: \(reason)"
+		case .certificateInvalid(let reason):
+			return reason
 		case .batchImportFailed(let urls):
 			let list = urls.map { 
 				"• \($0.absoluteString)" 

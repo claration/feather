@@ -11,29 +11,69 @@ import CsignKit
 internal final class SigningOptionsViewController: ThemedTableViewController {
 	internal enum Mode {
 		case global
-		case session(csign.SignOptions, (csign.SignOptions) -> Void)
+		case session(csign.SignOptions, signingType: Int, (csign.SignOptions, Int) -> Void)
 	}
 
 	private struct _OptionRow {
-		internal let title: String
-		internal let footer: String
-		internal let symbol: String
-		internal let color: UIColor
-		internal let path: WritableKeyPath<csign.SignOptions, Bool>
-		internal let save: @MainActor (Bool) -> Void
+		let title: String
+		let footer: String
+		let symbol: String
+		let color: UIColor
+		let control: Control
+
+		enum Control {
+			case toggle(
+				get: @MainActor (SigningOptionsViewController) -> Bool,
+				set: @MainActor (SigningOptionsViewController, Bool) -> Void,
+				save: @MainActor (Bool) -> Void
+			)
+			case segmented(
+				choices: [(title: String, value: Int)],
+				get: @MainActor (SigningOptionsViewController) -> Int,
+				set: @MainActor (SigningOptionsViewController, Int) -> Void,
+				save: @MainActor (Int) -> Void
+			)
+
+			@MainActor static func toggle(
+				_ path: WritableKeyPath<csign.SignOptions, Bool>,
+				save: @escaping @MainActor (Bool) -> Void
+			) -> Self {
+				.toggle(
+					get: { $0.options[keyPath: path] },
+					set: { $0.options[keyPath: path] = $1 },
+					save: save
+				)
+			}
+		}
 	}
 
 	private static let rows: [_OptionRow] = [
+		_OptionRow(
+			title: "Signing Type",
+			footer: "",
+			symbol: "signature",
+			color: .systemGray,
+			control: .segmented(
+				choices: [("/", 0), ("AdHoc", 1)],
+				get: { $0.signingType },
+				set: { $0.signingType = $1 },
+				save: { Preferences.signingType = $0 }
+			)
+		),
 		
-//		_OptionRow(
-//			title: "Adhoc Sign",
-//			footer: "Signs with no identity.",
-//			symbol: "signature",
-//			color: .systemGray,
-//			path: \.shouldSignAdhoc,
-//			save: { Preferences.shouldSignAdhoc = $0 }
-//		),
-		
+		_OptionRow(
+			title: "Force SDK Version",
+			footer: "Default keeps the SDK version recorded in the app.",
+			symbol: "hammer.fill",
+			color: .systemBlue,
+			control: .segmented(
+				choices: [("/", 0), ("26", 26), ("27", 27)],
+				get: { $0.options.forceSdkVersion },
+				set: { $0.options.forceSdkVersion = $1 },
+				save: { Preferences.forceSdkVersion = $0 }
+			)
+		),
+
 		// MARK: Info.plist edits
 		
 		_OptionRow(
@@ -41,8 +81,7 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 			footer: "Sets the apps minimum requirements to 7.0+.",
 			symbol: "iphone",
 			color: .systemGray,
-			path: \.forceMinimumRequirement,
-			save: { Preferences.forceMinimumRequirement = $0 }
+			control: .toggle(\.forceMinimumRequirement) { Preferences.forceMinimumRequirement = $0 }
 		),
 
 		_OptionRow(
@@ -50,32 +89,28 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 			footer: "Allows file sharing within the Files app.",
 			symbol: "folder.fill",
 			color: .systemBlue,
-			path: \.forceFilesSharing,
-			save: { Preferences.forceFilesSharing = $0 }
+			control: .toggle(\.forceFilesSharing) { Preferences.forceFilesSharing = $0 }
 		),
 		_OptionRow(
 			title: "Force iTunes File Sharing",
 			footer: "Allows file sharing within iTunes & Finder.",
 			symbol: "desktopcomputer",
 			color: .systemBlue,
-			path: \.forceItunesFilesSharing,
-			save: { Preferences.forceItunesFilesSharing = $0 }
+			control: .toggle(\.forceItunesFilesSharing) { Preferences.forceItunesFilesSharing = $0 }
 		),
 		_OptionRow(
 			title: "Force Pro Motions",
 			footer: "Allows Pro Motion to be used within the app.",
 			symbol: "speedometer",
 			color: .systemGreen,
-			path: \.forceProMotion,
-			save: { Preferences.forceProMotion = $0 }
+			control: .toggle(\.forceProMotion) { Preferences.forceProMotion = $0 }
 		),
 		_OptionRow(
 			title: "Force Game Mode",
 			footer: "Allows Game Mode to be used within the app.",
 			symbol: "gamecontroller.fill",
 			color: .systemPurple,
-			path: \.forceGameMode,
-			save: { Preferences.forceGameMode = $0 }
+			control: .toggle(\.forceGameMode) { Preferences.forceGameMode = $0 }
 		),
 
 		_OptionRow(
@@ -83,8 +118,7 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 			footer: "Enables apps to be properly fullscreen on iPads.",
 			symbol: "arrow.up.left.and.arrow.down.right",
 			color: .systemBlue,
-			path: \.forceIpadFullscreen,
-			save: { Preferences.forceIpadFullscreen = $0 }
+			control: .toggle(\.forceIpadFullscreen) { Preferences.forceIpadFullscreen = $0 }
 		),
 
 		_OptionRow(
@@ -92,8 +126,7 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 			footer: "Removes accessible URL schemes within the app.",
 			symbol: "link",
 			color: .systemGray,
-			path: \.removeUrlSchemes,
-			save: { Preferences.removeUrlSchemes = $0 }
+			control: .toggle(\.removeUrlSchemes) { Preferences.removeUrlSchemes = $0 }
 		),
 		
 		// MARK: Bundle edits
@@ -103,53 +136,48 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 			footer: "Strip bundled Apple Watch apps before signing.",
 			symbol: "applewatch",
 			color: .systemPink,
-			path: \.removeWatch,
-			save: { Preferences.removeWatch = $0 }
+			control: .toggle(\.removeWatch) { Preferences.removeWatch = $0 }
 		),
 		_OptionRow(
 			title: "Remove App Extensions",
 			footer: "Remove app extensions such as widgets and share sheets from the bundle.",
 			symbol: "puzzlepiece.extension.fill",
 			color: .systemOrange,
-			path: \.removeExtensions,
-			save: { Preferences.removeExtensions = $0 }
+			control: .toggle(\.removeExtensions) { Preferences.removeExtensions = $0 }
 		),
 		_OptionRow(
 			title: "Embed Provisioning Profiles",
 			footer: "Copy matching mobile provisioning profiles into the app and its components.",
 			symbol: "doc.badge.gearshape.fill",
 			color: .systemGreen,
-			path: \.embedProfiles,
-			save: { Preferences.embedProfiles = $0 }
+			control: .toggle(\.embedProfiles) { Preferences.embedProfiles = $0 }
 		),
 		_OptionRow(
 			title: "Merge Entitlements",
 			footer: "Combine existing binary entitlements with the signing entitlements.",
 			symbol: "checkmark.shield.fill",
 			color: .systemIndigo,
-			path: \.mergeEntitlements,
-			save: { Preferences.mergeEntitlements = $0 }
+			control: .toggle(\.mergeEntitlements) { Preferences.mergeEntitlements = $0 }
 		),
 		_OptionRow(
 			title: "Inject into Extensions",
 			footer: "Inject loaded dylibs or tweaks into app extensions as well as the main app.",
 			symbol: "puzzlepiece.fill",
 			color: .systemPurple,
-			path: \.injectExtensions,
-			save: { Preferences.injectExtensions = $0 }
+			control: .toggle(\.injectExtensions) { Preferences.injectExtensions = $0 }
 		),
 		_OptionRow(
 			title: "Fix arm64e Slices",
 			footer: "Patch arm64e MachO slices for compatibility.",
 			symbol: "cpu.fill",
 			color: .systemGray,
-			path: \.fixSlices,
-			save: { Preferences.fixSlices = $0 }
+			control: .toggle(\.fixSlices) { Preferences.fixSlices = $0 }
 		)
 	]
 
 	private var options: csign.SignOptions
-	private let onChange: ((csign.SignOptions) -> Void)?
+	private var signingType: Int
+	private let onChange: ((csign.SignOptions, Int) -> Void)?
 	
 	// MARK: Setup
 
@@ -157,8 +185,10 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 		switch mode {
 		case .global:
 			self.options = .defaults
+			self.signingType = Preferences.signingType
 			self.onChange = nil
-		case .session(let options, let onChange):
+		case .session(let options, let signingType, let onChange):
+			self.signingType = signingType
 			self.options = options
 			self.onChange = onChange
 		}
@@ -168,6 +198,19 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 	internal override func viewDidLoad() {
 		super.viewDidLoad()
 		self.title = onChange == nil ? "Signing" : "Properties"
+	}
+
+	private func update<Value>(
+		_ value: Value,
+		set: @MainActor (SigningOptionsViewController, Value) -> Void,
+		save: @MainActor (Value) -> Void
+	) {
+		set(self, value)
+		if let onChange {
+			onChange(options, signingType)
+		} else {
+			save(value)
+		}
 	}
 }
 
@@ -188,38 +231,55 @@ extension SigningOptionsViewController {
 	}
 
 	internal override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-		let cell = tableView.dequeueReusableCell(
-			withIdentifier: TableCell.reuseIdentifier,
-			for: indexPath
-		)
-
 		let row = Self.rows[indexPath.section]
+
+		let cell = tableView.dequeueReusableCell(withIdentifier: TableCell.reuseIdentifier, for: indexPath)
 		var content = cell.defaultContentConfiguration()
+
 		content.image = SectionIcon(symbolName: row.symbol, color: row.color).image()
 		content.text = row.title
 
-		let toggle = UISwitch()
-		toggle.isOn = options[keyPath: row.path]
-		toggle.addAction(UIAction { [weak self, weak toggle] _ in
-			guard
-				let self,
-				let toggle 
-			else { 
-				return 
-			}
-			
-			self.options[keyPath: row.path] = toggle.isOn
-
-			if let onChange = self.onChange {
-				onChange(self.options)
-			} else {
-				row.save(toggle.isOn)
-			}
-		}, for: .valueChanged)
-
 		cell.selectionStyle = .none
-		cell.accessoryView = toggle
 		cell.contentConfiguration = content
+
+		switch row.control {
+		case let .toggle(get, set, save):
+			let toggle = UISwitch()
+			toggle.accessibilityLabel = row.title
+			toggle.isOn = get(self)
+			toggle.addAction(UIAction { [weak self, weak toggle] _ in
+				guard
+					let self,
+					let toggle
+				else {
+					return
+				}
+
+				self.update(toggle.isOn, set: set, save: save)
+			}, for: .valueChanged)
+
+			cell.accessoryView = toggle
+		case let .segmented(choices, get, set, save):
+			let control = UISegmentedControl(items: choices.map(\.title))
+			control.accessibilityLabel = row.title
+
+			let value = get(self)
+			control.selectedSegmentIndex = choices.firstIndex { $0.value == value } ?? UISegmentedControl.noSegment
+			control.addAction(UIAction { [weak self, weak control] _ in
+				guard
+					let self,
+					let index = control?.selectedSegmentIndex,
+					choices.indices.contains(index)
+				else {
+					return
+				}
+
+				self.update(choices[index].value, set: set, save: save)
+			}, for: .valueChanged)
+			control.sizeToFit()
+
+			cell.accessoryView = control
+		}
 		return cell
 	}
 }

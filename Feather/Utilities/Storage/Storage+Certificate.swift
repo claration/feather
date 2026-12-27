@@ -15,36 +15,9 @@ extension Storage {
 		certURL: URL,
 		password: String? = nil,
 	) throws {
-		let certBytes = csign.readFile(std.string(certURL.relativePath))
-		let provBytes = csign.readFile(std.string(provURL.relativePath))
-		
-		guard 
-			certBytes.ok(),
-			provBytes.ok()
-		else {
-			throw StorageError.appUnreadable(String(certBytes.error))
-		}
-
-		let certInfo = csign.Identity.fromP12(
-			certBytes.value,
-			std.string(password)
-		)
-		
-		let provInfo = csign.Profile.load(provBytes.value)
-		
-		guard 
-			certInfo.ok(),
-			provInfo.ok()
-		else {
-			throw StorageError.appUnreadable(String(certInfo.error))
-		}
-		
-		guard provInfo.value.allows(certInfo.value.certDer()) else {
-			throw StorageError.appUnreadable("Certificate doesnt match provisioning profile.")
-		}
-		
+		let (_, profile) = try csign.readCertificate(certURL: certURL, provURL: provURL, password: password)
 		let dict = Dictionary(
-			uniqueKeysWithValues: provInfo.value.plist.dictionaryEntries().map { 
+			uniqueKeysWithValues: profile.plist.dictionaryEntries().map {
 				(String($0.first), $0.second) 
 			}
 		)

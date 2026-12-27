@@ -10,6 +10,29 @@ import Foundation
 import UIKit
 
 extension csign {
+	internal static func readCertificate(
+		certURL: URL,
+		provURL: URL,
+		password: String?
+	) throws -> (csign.Identity, csign.Profile) {
+		let cert = csign.readFile(std.string(certURL.path))
+		guard cert.ok() else { throw StorageError.certificateInvalid(String(cert.error)) }
+
+		let identity = csign.Identity.fromP12(cert.value, std.string(password ?? ""))
+		guard identity.ok() else { throw StorageError.certificateInvalid(String(identity.error)) }
+
+		let provision = csign.readFile(std.string(provURL.path))
+		guard provision.ok() else { throw StorageError.certificateInvalid(String(provision.error)) }
+
+		let profile = csign.Profile.load(provision.value)
+		guard profile.ok() else { throw StorageError.certificateInvalid(String(profile.error)) }
+		guard profile.value.allows(identity.value.certDer()) else {
+			throw StorageError.certificateInvalid("The certificate doesn’t match the provisioning profile.")
+		}
+
+		return (identity.value, profile.value)
+	}
+
 	internal static func readAppInfo(
 		at url: URL,
 		withIcon: Bool = true,
