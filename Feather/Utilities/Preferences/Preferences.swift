@@ -42,7 +42,7 @@ import CsignKit
 	@Preference(key: "Feather.ipFix", defaultValue: false)
 	internal static var forceLocalhostAddress: Bool
 	
-	@Preference(key: "Feather.serverMethod", defaultValue: 0)
+	@Preference(key: "Feather.serverMethod", defaultValue: 1)
 	internal static var serverMethod: Int
 	
 	@Preference(key: "Feather.installation.remoteUrl", defaultValue: "https://api.palera.in")
@@ -58,13 +58,18 @@ import CsignKit
 	@Preference(key: "Feather.showOnboarding", defaultValue: true)
 	internal static var showOnboarding: Bool
 	
+	// MARK: Apps
+	
+	@Preference(key: "Feather.apps.__showBundles", defaultValue: false)
+	internal static var __showBundles: Bool
+	
 	// MARK: Signing Options
 	
 	// Bundle edits
 	
-	// 0 == default, 1 == adhoc, 2 == modify
-	@Preference(key: "Feather.signing.signingType", defaultValue: 0)
-	internal static var signingType: Int
+	// TODO: 0 == default, 1 == adhoc, 2 == modify
+	@Preference(key: "Feather.signing.shouldSignAdhoc", defaultValue: false)
+	internal static var shouldSignAdhoc: Bool
 
 	@Preference(key: "Feather.signing.removeWatch", defaultValue: false)
 	internal static var removeWatch: Bool
@@ -133,7 +138,7 @@ extension csign.SignOptions {
 		options.forceGameMode = Preferences.forceGameMode
 		options.forceIpadFullscreen = Preferences.forceIpadFullscreen
 		options.removeUrlSchemes = Preferences.removeUrlSchemes
-		#warning("TODO: do something with this")
+		// TODO: do something with this
 		options.setLogCallback { @Sendable message in
 			print("[csign] \(String(message))")
 		}

@@ -1,5 +1,5 @@
 {
-  "originHash" : "2c8d89af75d1d7ac4ee774879fb0c37b739c6056e666247e421e638cf4a188f5",
+  "originHash" : "1dc954017abba09fe1dd633dcd25acafd51cd8879b3d9f5e21e1c3c1af59f70d",
   "pins" : [
     {
       "identity" : "flyingfox",
@@ -15,14 +15,6 @@
       "location" : "https://github.com/kean/Nuke",
       "state" : {
         "revision" : "0ead44350d2737db384908569c012fe67c421e4d"
-      }
-    },
-    {
-      "identity" : "toastview",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/PhilippeWeidmann/ToastView",
-      "state" : {
-        "revision" : "564087d21728dc3dd228b6a46eac7aced00ded3e"
       }
     }
   ],

@@ -52,14 +52,18 @@ extension SettingsAdvancedViewController {
 	// MARK: Overrides
 	
 	internal override func numberOfSections(in tableView: UITableView) -> Int {
-		3
+		5
 	}
 	
 	internal override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
 		switch section {
-		case 0: 2
-		case 1: 4
-		case 2: 2
+		case 0: 1
+		case 1: 2
+		case 2: 4
+		case 3: 2
+		#if DEBUG
+		case 4: 1
+		#endif
 		default: 0
 		}
 	}
@@ -71,28 +75,67 @@ extension SettingsAdvancedViewController {
 		)
 		
 		var content = cell.defaultContentConfiguration()
-		cell.accessoryType = .disclosureIndicator
-		content.textProperties.color = .tintColor
+		cell.selectionStyle = .none
+		cell.accessoryType = .none
+		cell.accessoryView = nil
+		content.textProperties.color = .label
 		
 		switch (indexPath.section, indexPath.row) {
 		case (0, 0):
-			content.text = "Reset Work Cache"
-		case (0, 1):
-			content.text = "Reset Network Cache"
+			#if DEBUG
+			content.text = "[DEBUG] Show All Bundles"
+			#else
+			content.text = "Dark Blockchain"
+			#endif
+			let toggle = UISwitch()
+			toggle.isOn = Preferences.__showBundles
+			toggle.addTarget(self, action: #selector(showBundlesChanged(_:)), for: .valueChanged)
+			cell.accessoryView = toggle
 		case (1, 0):
-			content.text = "Reset Sources"
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
+			content.textProperties.color = .tintColor
+			content.text = "Reset Work Cache"
 		case (1, 1):
-			content.text = "Reset Signed Apps"
-		case (1, 2):
-			content.text = "Reset Imported Apps"
-		case (1, 3):
-			content.text = "Reset Certificates"
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
+			content.textProperties.color = .tintColor
+			content.text = "Reset Network Cache"
 		case (2, 0):
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
+			content.textProperties.color = .tintColor
+			content.text = "Reset Sources"
+		case (2, 1):
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
+			content.textProperties.color = .tintColor
+			content.text = "Reset Signed Apps"
+		case (2, 2):
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
+			content.textProperties.color = .tintColor
+			content.text = "Reset Imported Apps"
+		case (2, 3):
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
+			content.textProperties.color = .tintColor
+			content.text = "Reset Certificates"
+		case (3, 0):
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
 			content.textProperties.color = .systemRed
 			content.text = "Reset Settings"
-		case (2, 1):
+		case (3, 1):
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
 			content.textProperties.color = .systemRed
 			content.text = "Reset All"
+		case (4, 0):
+			cell.selectionStyle = .default
+			cell.accessoryType = .disclosureIndicator
+			content.textProperties.color = .tintColor
+			content.text = "Reset Onboarding"
 		default: break
 		}
 		
@@ -111,51 +154,53 @@ extension SettingsAdvancedViewController {
 	
 	internal override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		switch (indexPath.section, indexPath.row) {
-		case (0, 0): 
+		case (1, 0):
 			Self.clearWorkCache()
-		case (0, 1): 
+		case (1, 1):
 			resetAlert(
 				title: "Reset Network Cache",
 				message: _cacheSize()
 			) {
 				Self.clearNetworkCache()
 			}
-		case (1, 0):
+		case (2, 0):
 			resetAlert(
 				title: "Reset Sources",
 				message: Storage.shared.countContent(for: AltSource.self)
 			) {
 				Self.resetSources()
 			}
-		case (1, 1):
+		case (2, 1):
 			resetAlert(
 				title: "Reset Signed Apps",
 				message: Storage.shared.countContent(for: Signed.self)
 			) {
 				Self.deleteSignedApps()
 			}
-		case (1, 2):
+		case (2, 2):
 			resetAlert(
 				title: "Reset Imported Apps",
 				message: Storage.shared.countContent(for: Imported.self)
 			) {
 				Self.deleteImportedApps()
 			}
-		case (1, 3):
+		case (2, 3):
 			resetAlert(
 				title: "Reset Certificates",
 				message: Storage.shared.countContent(for: CertificatePair.self)
 			) {
 				Self.resetCertificates()
 			}
-		case (2, 0):
+		case (3, 0):
 			resetAlert(title: "Reset Settings") {
 				Self.resetUserDefaults()
 			}
-		case (2, 1):
+		case (3, 1):
 			resetAlert(title: "Reset All") {
 				Self.resetAll()
 			}
+		case (4, 0):
+			Preferences.showOnboarding = true
 		default: break
 		}
 		
@@ -167,7 +212,13 @@ extension SettingsAdvancedViewController {
 	
 	// MARK: Actions
 	
-	static func clearWorkCache() {
+	@objc private func showBundlesChanged(_ sender: UISwitch) {
+		Preferences.__showBundles = sender.isOn
+	}
+	
+	// ?
+	
+	internal static func clearWorkCache() {
 		let fileManager = FileManager.default
 		let tmpDirectory = fileManager.temporaryDirectory
 		
@@ -178,7 +229,7 @@ extension SettingsAdvancedViewController {
 		}
 	}
 	
-	static func clearNetworkCache() {
+	internal static func clearNetworkCache() {
 		URLCache.shared.removeAllCachedResponses()
 		HTTPCookieStorage.shared.removeCookies(since: Date.distantPast)
 		
@@ -191,31 +242,31 @@ extension SettingsAdvancedViewController {
 		}
 	}
 	
-	static func resetSources() {
+	internal static func resetSources() {
 		Storage.shared.clearContext(request: AltSource.fetchRequest())
 	}
 	
-	static func deleteSignedApps() {
+	internal static func deleteSignedApps() {
 		Storage.shared.clearContext(request: Signed.fetchRequest())
 		try? FileManager.default.removeFileIfNeeded(at: FileManager.default.signed)
 	}
 	
-	static func deleteImportedApps() {
+	internal static func deleteImportedApps() {
 		Storage.shared.clearContext(request: Imported.fetchRequest())
 		try? FileManager.default.removeFileIfNeeded(at: FileManager.default.unsigned)
 	}
 	
-	static func resetCertificates(resetAll: Bool = false) {
+	internal static func resetCertificates(resetAll: Bool = false) {
 		if !resetAll { UserDefaults.standard.set(0, forKey: "feather.selectedCert") }
 		Storage.shared.clearContext(request: CertificatePair.fetchRequest())
 		try? FileManager.default.removeFileIfNeeded(at: FileManager.default.certificates)
 	}
 	
-	static func resetUserDefaults() {
+	internal static func resetUserDefaults() {
 		UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier!)
 	}
 	
-	static func resetAll() {
+	internal static func resetAll() {
 		clearWorkCache()
 		clearNetworkCache()
 		resetSources()

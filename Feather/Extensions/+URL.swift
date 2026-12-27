@@ -2,14 +2,13 @@
 //  +URL.swift
 //  Feather
 //
-//  Created by samsam on 12/19/26.
+//  Created by samsam on 12/26/26.
 //
 
-import struct Foundation.URL
+import Foundation
 
 extension URL {
 	
-	/// Convert normal url to one that can be opened with files app.
 	internal func toSharedDocumentsURL() -> URL? {
 		let urlString = self.absoluteString
 		

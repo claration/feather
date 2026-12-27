@@ -318,6 +318,10 @@ extension AppsViewController: @preconcurrency NSFetchedResultsControllerDelegate
 				self?.applySnapshot(animatingDifferences: true)
 			}
 		}
+		
+		if #available(iOS 17.0, *) {
+			self.setNeedsUpdateContentUnavailableConfiguration()
+		}
 	}
 }
 
@@ -432,6 +436,21 @@ extension AppsViewController {
 			self?.present(nc, animated: true)
 		}
 	}
+	
+	@available(iOS 17.0, *)
+	internal override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {
+		super.updateContentUnavailableConfiguration(using: state)
+
+		if (unsignedFetchedResultsController.fetchedObjects?.isEmpty ?? true) 
+			&& (signedFetchedResultsController.fetchedObjects?.isEmpty ?? true) {
+			var config = UIContentUnavailableConfiguration.empty()
+			config.image = UIImage(systemName: "questionmark.app")
+			config.text = "No Apps"
+			config.secondaryText = "Add an app to get started."
+		} else {
+			self.contentUnavailableConfiguration = nil
+		}
+	}
 }
 
 extension AppsViewController: UIDocumentPickerDelegate {
@@ -466,7 +485,7 @@ extension AppsViewController {
 			try Storage.shared.deleteApp(for: app)
 		} catch {
 			UIAlertController.showAlert(
-				title: "Failed to delete an app", 
+				title: "Failed to delete app", 
 				message: error.localizedDescription, 
 				on: self
 			)

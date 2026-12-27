@@ -9,16 +9,7 @@ import UIKit
 
 internal final class TabBarController: UITabBarController {
 	
-	private func createNavigation(
-		with title: String,
-		using image: UIImage?,
-		controller: UIViewController
-	) -> UIViewController {
-		let n = UINavigationController(rootViewController: controller)
-		n.tabBarItem.title = title
-		n.tabBarItem.image = image
-		return n
-	}
+	private var didPresentOnboarding = false
 	
 	// MARK: Setup
 	
@@ -65,5 +56,52 @@ internal final class TabBarController: UITabBarController {
 			search,
 			settings,
 		], animated: false)
+	}
+	
+	internal override func viewDidAppear(_ animated: Bool) {
+		super.viewDidAppear(animated)
+		
+		guard 
+			!didPresentOnboarding, 
+			Preferences.showOnboarding 
+		else { 
+			return
+		}
+		
+		didPresentOnboarding = true
+
+		let nc = OnboardingViewController()
+		nc.isModalInPresentation = true
+		
+		if UIDevice.current.userInterfaceIdiom == .phone {
+			nc.modalPresentationStyle = .custom
+			nc.transitioningDelegate = self
+		}
+		
+		self.present(nc, animated: true)
+	}
+	
+	private func createNavigation(
+		with title: String,
+		using image: UIImage?,
+		controller: UIViewController
+	) -> UIViewController {
+		let nc = UINavigationController(rootViewController: controller)
+		nc.tabBarItem.title = title
+		nc.tabBarItem.image = image
+		return nc
+	}
+}
+
+extension TabBarController: UIViewControllerTransitioningDelegate {
+	
+	// MARK: UIViewControllerTransitioningDelegate
+	
+	internal func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+		SlideTransition(presenting: true)
+	}
+	
+	internal func animationController(forDismissed dismissed: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+		SlideTransition(presenting: false)
 	}
 }

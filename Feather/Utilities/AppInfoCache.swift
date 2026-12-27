@@ -53,7 +53,8 @@ internal final class AppInfoCache {
 			throw StorageError.appDoesntExist
 		}
 
-		let info = try csign.readAppInfo(at: url, withEmbeddedBundles: true)
+		// TODO: make with bundles a bit faster
+		let info = try csign.readAppInfo(at: url, withEmbeddedBundles: false)
 		let image = info.iconImage
 		let thumbnail = image?.preparingThumbnail(of: CGSize(width: 162, height: 162))
 		return (info, thumbnail ?? image)

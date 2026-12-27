@@ -67,10 +67,9 @@ extension SettingsViewController {
 			content.image = SectionIcon(symbolName: "questionmark.app", color: .systemGray).image()
 			content.text = "About"
 		default: break
-		}	
+		}
 		
 		cell.contentConfiguration = content
-		
 		return cell
 	}
 	
@@ -82,8 +81,12 @@ extension SettingsViewController {
 			self.navigationController?.pushViewController(SettingsAppIconViewController(), animated: true)
 		case (0, 2):
 			self.navigationController?.pushViewController(SettingsAdvancedViewController(), animated: true)
+		case (1, 0):
+			self.navigationController?.pushViewController(SettingsCertificatesViewController(), animated: true)
 		case (1, 1):
 			self.navigationController?.pushViewController(SigningOptionsViewController(), animated: true)
+		case (1, 2):
+			self.navigationController?.pushViewController(SettingsInstallationViewController(), animated: true)
 		case (2, 0):
 			self.navigationController?.pushViewController(SettingsAboutViewController(), animated: true)
 		default: break

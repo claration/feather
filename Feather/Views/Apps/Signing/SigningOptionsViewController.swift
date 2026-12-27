@@ -25,6 +25,15 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 
 	private static let rows: [_OptionRow] = [
 		
+//		_OptionRow(
+//			title: "Adhoc Sign",
+//			footer: "Signs with no identity.",
+//			symbol: "signature",
+//			color: .systemGray,
+//			path: \.shouldSignAdhoc,
+//			save: { Preferences.shouldSignAdhoc = $0 }
+//		),
+		
 		// MARK: Info.plist edits
 		
 		_OptionRow(

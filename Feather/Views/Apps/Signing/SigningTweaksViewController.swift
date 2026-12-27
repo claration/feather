@@ -87,11 +87,7 @@ extension SigningTweaksViewController {
 		return cell
 	}
 
-	internal override func tableView(
-		_ tableView: UITableView,
-		commit editingStyle: UITableViewCell.EditingStyle,
-		forRowAt indexPath: IndexPath
-	) {
+	internal override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
 		guard editingStyle == .delete else { return }
 		tweakPaths.remove(at: indexPath.row)
 		onChange(tweakPaths)
@@ -122,7 +118,7 @@ extension SigningTweaksViewController: UIDocumentPickerDelegate {
 	internal func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
 		for url in urls {
 			let isDirectory = url.hasDirectoryPath
-			let destination = workspaceDirectory.appendingPathComponent(
+			let destPath = workspaceDirectory.appendingPathComponent(
 				url.lastPathComponent, 
 				isDirectory: isDirectory
 			)
@@ -133,32 +129,37 @@ extension SigningTweaksViewController: UIDocumentPickerDelegate {
 				if isDirectory {
 					let allowed = ["framework", "bundle"]
 					guard allowed.contains(url.pathExtension.lowercased()) else {
-						throw SigningTweaksViewControllerError.invalidDirectoryType(url.pathExtension)
+						throw CocoaError(
+							.fileNoSuchFile,
+							userInfo: [
+								NSLocalizedDescriptionKey: "Invalid file type: \(url.pathExtension)"
+							]
+						)
 					}
 					
 					guard url.startAccessingSecurityScopedResource() else {
-						throw SigningTweaksViewControllerError.unableToGetSecurityScope
+						throw CocoaError(.fileWriteVolumeReadOnly)
 					}
 					
 					defer {
 						url.stopAccessingSecurityScopedResource() 
 					}
 					
-					if FileManager.default.fileExists(atPath: destination.path) {
-						try FileManager.default.removeItem(at: destination)
+					if FileManager.default.fileExists(atPath: destPath.path) {
+						try FileManager.default.removeItem(at: destPath)
 					}
 					
-					try FileManager.default.copyItem(at: url, to: destination)
+					try FileManager.default.copyItem(at: url, to: destPath)
 				} else {
-					if FileManager.default.fileExists(atPath: destination.path) {
-						_ = try FileManager.default.replaceItemAt(destination, withItemAt: url)
+					if FileManager.default.fileExists(atPath: destPath.path) {
+						_ = try FileManager.default.replaceItemAt(destPath, withItemAt: url)
 					} else {
-						try FileManager.default.moveItem(at: url, to: destination)
+						try FileManager.default.moveItem(at: url, to: destPath)
 					}
 				}
 				
-				if !tweakPaths.contains(destination) {
-					tweakPaths.append(destination)
+				if !tweakPaths.contains(destPath) {
+					tweakPaths.append(destPath)
 				}
 			} catch {
 				UIAlertController.showAlert(
@@ -178,22 +179,5 @@ extension SigningTweaksViewController: UIDocumentPickerDelegate {
 		}
 		
 		self.tableView.animatedReloadData()
-	}
-}
-
-// I didnt know what to name it
-fileprivate enum SigningTweaksViewControllerError: Error, LocalizedError {
-	case unableToGetSecurityScope
-	case invalidDirectoryType(String)
-	
-	internal var errorDescription: String? {
-		switch self {
-		case .unableToGetSecurityScope:
-			"Unable to obtain the security scope."
-		case .invalidDirectoryType(let ext):
-			ext.isEmpty
-				? "Unsupported folder type. Only .appex and .framework bundles are allowed."
-				: "Unsupported directory type '.\(ext)'. Only .appex and .framework bundles are allowed."
-		}
 	}
 }

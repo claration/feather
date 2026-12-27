@@ -26,37 +26,41 @@ internal final class AppDetailWhatsNewCell: ExpandableCollectionViewCell {
 		v.adjustsFontForContentSizeCategory = true
 		v.textColor = .secondaryLabel
 		v.numberOfLines = 1
+		v.textAlignment = .right
+		v.setContentHuggingPriority(.required, for: .horizontal)
+		return v
+	}()
+	
+	private lazy var topRowStackView: UIStackView = {
+		let v = UIStackView(arrangedSubviews: [versionLabel, dateLabel])
+		v.axis = .horizontal
+		v.spacing = 8
+		return v
+	}()
+	
+	private lazy var contentStackView: UIStackView = {
+		let v = UIStackView(arrangedSubviews: [topRowStackView, textView])
+		v.axis = .vertical
+		v.spacing = 8
 		return v
 	}()
 	
 	// MARK: Setup
 	
-	#warning("TODO: stack private lets")
-	
 	internal override init(frame: CGRect) {
 		super.init(frame: frame)
 		
-		dateLabel.textAlignment = .right
-		dateLabel.setContentHuggingPriority(.required, for: .horizontal)
-		
-		let topRow = UIStackView(arrangedSubviews: [versionLabel, dateLabel])
-		topRow.spacing = 8
-		
-		let stack = UIStackView(arrangedSubviews: [topRow, textView])
-		stack.axis = .vertical
-		stack.spacing = 8
-		
 		let insets = UIEdgeInsets(top: 0, left: Self.sideInset, bottom: 16, right: Self.sideInset)
-		stack.translatesAutoresizingMaskIntoConstraints = false
-		self.contentView.addSubview(stack)
+		contentStackView.translatesAutoresizingMaskIntoConstraints = false
+		self.contentView.addSubview(contentStackView)
 		
-		let bottom = stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -insets.bottom)
+		let bottom = contentStackView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -insets.bottom)
 		bottom.priority = UILayoutPriority(999)
 		
 		NSLayoutConstraint.activate([
-			stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: insets.top),
-			stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: insets.left),
-			stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -insets.right),
+			contentStackView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: insets.top),
+			contentStackView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: insets.left),
+			contentStackView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -insets.right),
 			bottom
 		])
 	}
@@ -87,4 +91,3 @@ internal final class AppDetailWhatsNewCell: ExpandableCollectionViewCell {
 		)
 	}
 }
-

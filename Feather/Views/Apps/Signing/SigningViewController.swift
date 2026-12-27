@@ -7,10 +7,19 @@
 
 import UIKit
 import CsignKit
+import CoreData
 
 internal final class SigningViewController: UIViewController {
+	
+	private lazy var fetchedResultsController = Storage.shared.makeFetchedResultsController(
+		for: CertificatePair.self, 
+		key: \.date, 
+		delegate: self
+	)
+	
 	private var isExpanded = false
 	private var signingOptions = csign.SignOptions.defaults
+	private var selectedCert = Preferences.selectedCert
 	private var tweakPaths: [URL] = []
 
 	private let app: AppInfoPresentable
@@ -58,6 +67,10 @@ internal final class SigningViewController: UIViewController {
 		v.delegate = self
 		v.register(TableCell.self, forCellReuseIdentifier: TableCell.reuseIdentifier)
 		v.register(IconCell.self, forCellReuseIdentifier: IconCell.reuseIdentifier)
+		v.register(
+			CertificateCell.self, 
+			forCellReuseIdentifier: CertificateCell.reuseIdentifier
+		)
 		v.alpha = 0
 		return v
 	}()
@@ -185,6 +198,175 @@ internal final class SigningViewController: UIViewController {
 	}
 }
 
+extension SigningViewController: @preconcurrency NSFetchedResultsControllerDelegate {
+	
+	// MARK: NSFetchedResultsControllerDelegate
+	
+	internal func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
+		self.tableView.reloadSections(IndexSet([1]), with: .automatic)
+	}
+}
+
+extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
+	
+	// MARK: Overrides
+	
+	internal func numberOfSections(in tableView: UITableView) -> Int {
+		3
+	}
+	
+	internal func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+		switch section {
+		case 0: 4
+		case 1: 1
+		case 2: 3
+		default: 0
+		}
+	}
+	
+	internal func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+		let cell: UITableViewCell
+
+		switch (indexPath.section, indexPath.row) {
+		case (0, 0):
+			cell = tableView.dequeueReusableCell(
+				withIdentifier: IconCell.reuseIdentifier,
+				for: indexPath
+			)
+		case (1, 0):
+			cell = tableView.dequeueReusableCell(
+				withIdentifier: CertificateCell.reuseIdentifier,
+				for: indexPath
+			)
+		default:
+			cell = tableView.dequeueReusableCell(
+				withIdentifier: TableCell.reuseIdentifier,
+				for: indexPath
+			)
+		}
+
+		cell.selectionStyle = .default
+		cell.accessoryType = .disclosureIndicator
+
+		switch (indexPath.section, indexPath.row) {
+		case (0, 0):
+			if let iconCell = cell as? IconCell {
+				iconCell.configure(
+					image: ipa.iconImage,
+					title: nil
+				)
+			}
+		case (1, 0):
+			cell.accessoryType = .none
+			cell.selectionStyle = .none
+			
+			if let certificateCell = cell as? CertificateCell {
+				if let cert = fetchedResultsController.fetchedObjects?[selectedCert] {
+					certificateCell.configure(with: cert, isSelected: true)
+				}
+			}
+		default:
+			var content = cell.defaultContentConfiguration()
+			content.prefersSideBySideTextAndSecondaryText = true
+
+			switch (indexPath.section, indexPath.row) {
+			case (0, 1):
+				content.text = "Name"
+				content.secondaryText = String(signingOptions.bundleName).isEmpty 
+				? app.name
+				: String(signingOptions.bundleName)
+			case (0, 2):
+				content.text = "Identifier"
+				content.secondaryText = String(signingOptions.bundleId).isEmpty 
+				? app.identifier
+				: String(signingOptions.bundleId)
+			case (0, 3):
+				content.text = "Version"
+				content.secondaryText = String(signingOptions.bundleVersion).isEmpty 
+				? app.version
+				: String(signingOptions.bundleVersion)
+			case (2, 0):
+				content.text = "Frameworks & PlugIns"
+			case (2, 1):
+				content.text = "Tweaks"
+			case (2, 2):
+				content.text = "Properties"
+			default:
+				break
+			}
+
+			cell.contentConfiguration = content
+		}
+
+		return cell
+	}
+	
+	internal func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+		switch section {
+		case 1: "Signing"
+		case 2: "Advanced"
+		default: nil
+		}
+	}
+	
+	internal func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+		tableView.deselectRow(at: indexPath, animated: true)
+		
+		switch (indexPath.section, indexPath.row) {
+		case (0, 1):
+			showChangeAlert(
+				title: "Change Name",
+				currentValue: String(signingOptions.bundleName)
+			) { newValue in
+				self.signingOptions.bundleName = std.string(newValue)
+				self.tableView.animatedReloadData()
+			}
+		case (0, 2):
+			showChangeAlert(
+				title: "Change Identifier",
+				currentValue: String(signingOptions.bundleId)
+			) { newValue in
+				self.signingOptions.bundleId = std.string(newValue)
+				self.tableView.animatedReloadData()
+			}
+		case (0, 3):
+			showChangeAlert(
+				title: "Change Version",
+				currentValue: String(signingOptions.bundleVersion)
+			) { newValue in
+				self.signingOptions.bundleVersion = std.string(newValue)
+				self.tableView.animatedReloadData()
+			}
+		case (2, 0):
+			guard let slice = ipa.slices.first else { return }
+			let controller = SigningFrameworksViewController(
+				macho: slice, 
+				mode: .session(signingOptions)
+			{ [weak self] options in
+				self?.signingOptions = options
+			})
+			self.navigationController?.pushViewController(controller, animated: true)
+		case (2, 1):
+			let controller = SigningTweaksViewController(
+				tweakPaths: tweakPaths,
+				using: workspaceDirectory
+			) { [weak self] paths in
+				self?.tweakPaths = paths
+			}
+			self.navigationController?.pushViewController(controller, animated: true)
+		case (2, 2):
+			let controller = SigningOptionsViewController(
+				mode: .session(signingOptions) 
+			{ [weak self] options in
+				self?.signingOptions = options
+			})
+			self.navigationController?.pushViewController(controller, animated: true)
+		default:
+			break
+		}
+	}
+}
+
 extension SigningViewController {
 	
 	// MARK: Actions
@@ -271,7 +453,7 @@ extension SigningViewController {
 				closeSheet()
 			} catch {
 				primaryButton.isEnabled = true
-				tableView.isUserInteractionEnabled = true
+				self.tableView.isUserInteractionEnabled = true
 				primaryButton.setTitle(app.name.map { "Sign \($0)" } ?? "Sign")
 				primaryButton.setProgress(0, animated: true)
 				
@@ -317,6 +499,18 @@ extension SigningViewController {
 		options: csign.SignOptions,
 		progress: @escaping @Sendable (Double) -> Void
 	) async throws -> URL {
+		
+		
+		
+//		guard
+//			let cert = fetchedResultsController.fetchedObjects?[selectedCert],
+//			let provURL = Storage.shared.getFile(.provision, from: cert),
+//			let certURL = Storage.shared.getFile(.certificate, from: cert) 
+//		else {
+//			throw StorageError.appInvalid
+//		}
+		
+		
 		var ipa = csign.Package.open(std.string(url.relativePath))
 		guard ipa.ok() else {
 			throw StorageError.appUnreadable(String(ipa.error))
@@ -334,157 +528,5 @@ extension SigningViewController {
 		}
 
 		return outPath
-	}
-}
-
-extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
-	
-	// MARK: Overrides
-	
-	internal func numberOfSections(in tableView: UITableView) -> Int {
-		3
-	}
-	
-	internal func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-		switch section {
-		case 0: 4
-		case 1: 1
-		case 2: 3
-		default: 0
-		}
-	}
-	
-	internal func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-		let cell: UITableViewCell
-
-		switch (indexPath.section, indexPath.row) {
-		case (0, 0):
-			cell = tableView.dequeueReusableCell(
-				withIdentifier: IconCell.reuseIdentifier,
-				for: indexPath
-			)
-		default:
-			cell = tableView.dequeueReusableCell(
-				withIdentifier: TableCell.reuseIdentifier,
-				for: indexPath
-			)
-		}
-
-		cell.selectionStyle = .default
-		cell.accessoryType = .disclosureIndicator
-
-		switch (indexPath.section, indexPath.row) {
-		case (0, 0):
-			if let iconCell = cell as? IconCell {
-				iconCell.configure(
-					image: ipa.iconImage,
-					title: nil
-				)
-			}
-		default:
-			var content = cell.defaultContentConfiguration()
-			content.prefersSideBySideTextAndSecondaryText = true
-
-			switch (indexPath.section, indexPath.row) {
-			case (0, 1):
-				content.text = "Name"
-				content.secondaryText = String(signingOptions.bundleName).isEmpty 
-				? app.name
-				: String(signingOptions.bundleName)
-			case (0, 2):
-				content.text = "Identifier"
-				content.secondaryText = String(signingOptions.bundleId).isEmpty 
-				? app.identifier
-				: String(signingOptions.bundleId)
-			case (0, 3):
-				content.text = "Version"
-				content.secondaryText = String(signingOptions.bundleVersion).isEmpty 
-				? app.version
-				: String(signingOptions.bundleVersion)
-			case (1, 0):
-				cell.selectionStyle = .none
-				content.text = "Signing"
-			case (2, 0):
-				content.image = SectionIcon(symbolName: "tray.fill", color: .systemGray).image()
-				content.text = "Frameworks & PlugIns"
-			case (2, 1):
-				content.image = SectionIcon(symbolName: "cube.box.fill", color: .systemBrown).image()
-				content.text = "Tweaks"
-			case (2, 2):
-				content.image = SectionIcon(symbolName: "pencil.line", color: .systemBlue).image()
-				content.text = "Properties"
-			default:
-				break
-			}
-
-			cell.contentConfiguration = content
-		}
-
-		return cell
-	}
-	
-	internal func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-		switch section {
-		case 1: "Signing"
-		case 2: "Advanced"
-		default: nil
-		}
-	}
-	
-	internal func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-		tableView.deselectRow(at: indexPath, animated: true)
-		
-		switch (indexPath.section, indexPath.row) {
-		case (0, 1):
-			showChangeAlert(
-				title: "Change Name",
-				currentValue: String(signingOptions.bundleName)
-			) { newValue in
-				self.signingOptions.bundleName = std.string(newValue)
-				self.tableView.animatedReloadData()
-			}
-		case (0, 2):
-			showChangeAlert(
-				title: "Change Identifier",
-				currentValue: String(signingOptions.bundleId)
-			) { newValue in
-				self.signingOptions.bundleId = std.string(newValue)
-				self.tableView.animatedReloadData()
-			}
-		case (0, 3):
-			showChangeAlert(
-				title: "Change Version",
-				currentValue: String(signingOptions.bundleVersion)
-			) { newValue in
-				self.signingOptions.bundleVersion = std.string(newValue)
-				self.tableView.animatedReloadData()
-			}
-		case (2, 0):
-			guard let slice = ipa.slices.first else { return }
-			let controller = SigningFrameworksViewController(
-				macho: slice, 
-				mode: .session(signingOptions)
-			{ [weak self] options in
-				self?.signingOptions = options
-			})
-			self.navigationController?.pushViewController(controller, animated: true)
-		case (2, 1):
-			let controller = SigningTweaksViewController(
-				tweakPaths: tweakPaths,
-				using: workspaceDirectory
-			) { [weak self] paths in
-				self?.tweakPaths = paths
-			}
-			self.navigationController?.pushViewController(controller, animated: true)
-		case (2, 2):
-			let controller = SigningOptionsViewController(
-				mode: .session(signingOptions) 
-			{ [weak self] options in
-				self?.signingOptions = options
-			})
-			self.navigationController?.pushViewController(controller, animated: true)
-		default:
-			break
-		}
 	}
 }

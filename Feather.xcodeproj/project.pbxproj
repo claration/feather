@@ -16,6 +16,7 @@
 		5764D9DA30BC29E20020DF36 /* MobileCoreServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5764D9D930BC29E10020DF36 /* MobileCoreServices.framework */; };
 		5764D9FD30BC31BB0020DF36 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5764D9F330BC31BB0020DF36 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		578CDC8B30C13335005436B1 /* IDeviceObjc in Frameworks */ = {isa = PBXBuildFile; productRef = 578CDC8A30C13335005436B1 /* IDeviceObjc */; };
+		5792B31D30DF20A7008E5BAA /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5792B31C30DF20A7008E5BAA /* QuartzCore.framework */; };
 		57E2CB2A30B6B5E600666789 /* libarchive.2.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 57E2CB2930B6B5DF00666789 /* libarchive.2.tbd */; };
 		57E2CB2D30B6B7F000666789 /* CsignKit in Frameworks */ = {isa = PBXBuildFile; productRef = 57E2CB2C30B6B7F000666789 /* CsignKit */; };
 /* End PBXBuildFile section */
@@ -50,6 +51,7 @@
 		5764D95C30BB95A30020DF36 /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
 		5764D9D930BC29E10020DF36 /* MobileCoreServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MobileCoreServices.framework; path = System/iOSSupport/System/Library/Frameworks/MobileCoreServices.framework; sourceTree = SDKROOT; };
 		5764D9F330BC31BB0020DF36 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5792B31C30DF20A7008E5BAA /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		57E2CB2930B6B5DF00666789 /* libarchive.2.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libarchive.2.tbd; path = usr/lib/libarchive.2.tbd; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -79,6 +81,13 @@
 				Resources/ellekit.deb,
 			);
 		};
+		5792B32130DF2182008E5BAA /* Exceptions for "Feather" folder in "Compile Sources" phase from "Feather" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = 3379C1B52DA869A1004372DA /* Sources */;
+			membershipExceptions = (
+				"Supporting Files/QuartzCore/CAFilter.h",
+			);
+		};
 /* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -86,6 +95,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				3371F6492DA92A1800281AC6 /* Exceptions for "Feather" folder in "Feather" target */,
+				5792B32130DF2182008E5BAA /* Exceptions for "Feather" folder in "Compile Sources" phase from "Feather" target */,
 				33CF134C2DB5B9BC0021D4C5 /* Exceptions for "Feather" folder in "Copy Bundle Resources" phase from "Feather" target */,
 			);
 			path = Feather;
@@ -109,6 +119,7 @@
 				5764D95730BB91F70020DF36 /* Nuke in Frameworks */,
 				5764D95D30BB95A80020DF36 /* libz.tbd in Frameworks */,
 				33693A082DC8BF5B00730215 /* AltSourceKit in Frameworks */,
+				5792B31D30DF20A7008E5BAA /* QuartzCore.framework in Frameworks */,
 				578CDC8B30C13335005436B1 /* IDeviceObjc in Frameworks */,
 				57E2CB2A30B6B5E600666789 /* libarchive.2.tbd in Frameworks */,
 				5764D95B30BB92050020DF36 /* NukeUI in Frameworks */,
@@ -132,6 +143,7 @@
 		3371F7302DA9ECDD00281AC6 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				5792B31C30DF20A7008E5BAA /* QuartzCore.framework */,
 				5764D9D930BC29E10020DF36 /* MobileCoreServices.framework */,
 				5764D95C30BB95A30020DF36 /* libz.tbd */,
 				57E2CB2930B6B5DF00666789 /* libarchive.2.tbd */,

@@ -53,8 +53,8 @@ internal final class AppCell: UICollectionViewCell {
 		return v
 	}()
 
-	private let stackView: UIStackView = {
-		let v = UIStackView()
+	private lazy var stackView: UIStackView = {
+		let v = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
 		v.axis = .vertical
 		v.spacing = 2
 		return v
@@ -75,22 +75,17 @@ internal final class AppCell: UICollectionViewCell {
 		
 		[iconImageView, badgeImageView, stackView, downloadButton, separatorView].forEach {
 			$0.translatesAutoresizingMaskIntoConstraints = false
-			contentView.addSubview($0)
-		}
-		
-		[titleLabel, subtitleLabel].forEach {
-			$0.translatesAutoresizingMaskIntoConstraints = false
-			stackView.addArrangedSubview($0)
+			self.contentView.addSubview($0)
 		}
 		
 		downloadButton.setContentHuggingPriority(.required, for: .horizontal)
 		downloadButton.setContentCompressionResistancePriority(.required, for: .horizontal)
 
 		let verticalPadding = [
-			iconImageView.topAnchor.constraint(greaterThanOrEqualTo: contentView.topAnchor, constant: 12),
-			iconImageView.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -12),
-			stackView.topAnchor.constraint(greaterThanOrEqualTo: contentView.topAnchor, constant: 12),
-			stackView.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -12)
+			iconImageView.topAnchor.constraint(greaterThanOrEqualTo: self.contentView.topAnchor, constant: 12),
+			iconImageView.bottomAnchor.constraint(lessThanOrEqualTo: self.contentView.bottomAnchor, constant: -12),
+			stackView.topAnchor.constraint(greaterThanOrEqualTo: self.contentView.topAnchor, constant: 12),
+			stackView.bottomAnchor.constraint(lessThanOrEqualTo: self.contentView.bottomAnchor, constant: -12)
 		]
 		verticalPadding.forEach { 
 			$0.priority = UILayoutPriority(UILayoutPriority.required.rawValue - 1) 
@@ -98,10 +93,10 @@ internal final class AppCell: UICollectionViewCell {
 		
 		NSLayoutConstraint.activate(verticalPadding)
 		NSLayoutConstraint.activate([
-			iconImageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+			iconImageView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 16),
 			iconImageView.widthAnchor.constraint(equalToConstant: Self.iconSize),
 			iconImageView.heightAnchor.constraint(equalToConstant: Self.iconSize),
-			iconImageView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+			iconImageView.centerYAnchor.constraint(equalTo: self.contentView.centerYAnchor),
 
 			badgeImageView.trailingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 4),
 			badgeImageView.bottomAnchor.constraint(equalTo: iconImageView.bottomAnchor, constant: 4),
@@ -109,15 +104,15 @@ internal final class AppCell: UICollectionViewCell {
 			badgeImageView.heightAnchor.constraint(equalToConstant: Self.badgeSize),
 
 			stackView.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 12),
-			stackView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+			stackView.centerYAnchor.constraint(equalTo: self.contentView.centerYAnchor),
 			stackView.trailingAnchor.constraint(equalTo: downloadButton.leadingAnchor, constant: -12),
 
-			downloadButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-			downloadButton.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+			downloadButton.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -16),
+			downloadButton.centerYAnchor.constraint(equalTo: self.contentView.centerYAnchor),
 
 			separatorView.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
-			separatorView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-			separatorView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+			separatorView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor),
+			separatorView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor),
 			separatorView.heightAnchor.constraint(equalToConstant: 0.5)
 		])
 	}

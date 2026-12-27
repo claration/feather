@@ -1,8 +1,8 @@
 //
-//  UIUserInterfaceStyle+cases.swift
+//  +UIUserInterfaceStyle.swift
 //  Feather
 //
-//  Created by samara on 14.06.2025.
+//  Created by samsam on 12/26/26.
 //
 
 import UIKit
