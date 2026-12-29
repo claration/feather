@@ -25,23 +25,35 @@ class ServerInstaller: Identifiable, ObservableObject {
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	private var _server: Application?
 
-	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel) throws {
+	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel) {
 		self.app = app
 		self.viewModel = viewModel
-		try _setup()
-		try _configureRoutes()
-		try _server?.server.start()
-		_needsShutdown = true
+	}
+
+	/// Starts the local server. Fully Local must not do this until the
+	/// backloop certificate is on disk, or the manifest URL falls back to
+	/// https://127.0.0.1 and installd reports that it cannot connect.
+	func start() throws {
+		guard _server == nil else { return }
+
+		let app = try setupApp(port: port)
+		self._server = app
+		do {
+			try _configureRoutes()
+			try app.server.start()
+			_needsShutdown = true
+		} catch {
+			self._server = nil
+			app.server.shutdown()
+			app.shutdown()
+			throw error
+		}
 	}
 	
 	deinit {
 		_shutdownServer()
 	}
 	
-	private func _setup() throws {
-		self._server = try? setupApp(port: port)
-	}
-		
 	private func _configureRoutes() throws {
 		_server?.get("*") { [weak self] req in
 			guard let self else { return Response(status: .badGateway) }
