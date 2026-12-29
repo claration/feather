@@ -31,7 +31,7 @@ struct InstallPreviewView: View {
 		self.isSharing = isSharing
 		let viewModel = InstallerStatusViewModel(isIdevice: UserDefaults.standard.integer(forKey: "Feather.installationMethod") == 1)
 		self._viewModel = StateObject(wrappedValue: viewModel)
-		self._installer = StateObject(wrappedValue: try! ServerInstaller(app: app, viewModel: viewModel))
+		self._installer = StateObject(wrappedValue: ServerInstaller(app: app, viewModel: viewModel))
 	}
 	
 	// MARK: Body
@@ -153,9 +153,35 @@ struct InstallPreviewView: View {
 				
 				if await !isSharing {
 					if await _installationMethod == 0 {
-						await MainActor.run {
-							installer.packageUrl = packageUrl
-							viewModel.status = .ready
+						if await installer.getServerMethod() == 0 {
+							let certificatesReady = await _ensureLocalCertificates()
+							guard certificatesReady else {
+								await MainActor.run {
+									UIAlertController.showAlertWithOk(
+										title: .localized("Install"),
+										message: .localized("Fully Local install needs the SSL certificates, and downloading them failed. Check your connection, then update them in Settings → Installation."),
+										action: { dismiss() }
+									)
+								}
+								return
+							}
+						}
+
+						do {
+							try await MainActor.run {
+								try installer.start()
+								installer.packageUrl = packageUrl
+								viewModel.status = .ready
+							}
+						} catch {
+							await MainActor.run {
+								UIAlertController.showAlertWithOk(
+									title: .localized("Install"),
+									message: error.localizedDescription,
+									action: { dismiss() }
+								)
+							}
+							return
 						}
 						
 						if case .installing = await viewModel.status {
@@ -205,6 +231,17 @@ struct InstallPreviewView: View {
 		}
 	}
 	
+	private func _ensureLocalCertificates() async -> Bool {
+		if ServerInstaller.hasLocalCertificates() {
+			return true
+		}
+		return await withCheckedContinuation { continuation in
+			FR.downloadSSLCertificates(from: "https://backloop.dev/pack.json") { success in
+				continuation.resume(returning: success && ServerInstaller.hasLocalCertificates())
+			}
+		}
+	}
+
 	private func startInstallProgressPolling(
 		bundleID: String,
 		viewModel: InstallerStatusViewModel

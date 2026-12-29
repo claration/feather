@@ -26,15 +26,23 @@ extension ServerInstaller {
 		let app = Application(Self.env)
 		app.threadPool = .init(numberOfThreads: 1)
 		
+		// Vapor binds `configuration.hostname` and ignores the host inside
+		// `address`. Fully Local has to listen on loopback. The name in the
+		// manifest is a *.backloop.dev host, which is a different string.
+		let listenHost: String
 		if getServerMethod() != 1 {
-			if let tls = try tls() {
-				app.http.server.configuration.tlsConfiguration = tls
+			guard let tls = try tls() else {
+				throw ServerInstallerError.missingCertificates
 			}
+			app.http.server.configuration.tlsConfiguration = tls
+			listenHost = "127.0.0.1"
+		} else {
+			listenHost = sni()
 		}
 		
-		app.http.server.configuration.hostname = sni()
+		app.http.server.configuration.hostname = listenHost
 		app.http.server.configuration.tcpNoDelay = true
-		app.http.server.configuration.address = .hostname("0.0.0.0", port: port)
+		app.http.server.configuration.address = .hostname(listenHost, port: port)
 		app.http.server.configuration.port = port
 		app.routes.defaultMaxBodySize = "128mb"
 		app.routes.caseInsensitive = false
@@ -51,8 +59,34 @@ extension ServerInstaller {
 				? (Self.getLocalAddress() ?? localhost)
 				: localhost
 		} else {
-			return readCommonName() ?? localhost
+			return Self.installHost(from: readCommonName()) ?? localhost
 		}
+	}
+
+	/// `*.backloop.dev` is the certificate name, not a host installd can open.
+	/// Any single label under that wildcard resolves to 127.0.0.1.
+	static func installHost(from commonName: String?) -> String? {
+		guard
+			var name = commonName?.trimmingCharacters(in: .whitespacesAndNewlines),
+			!name.isEmpty
+		else {
+			return nil
+		}
+		if name.hasPrefix("*.") {
+			name = "feather." + name.dropFirst(2)
+		}
+		return name
+	}
+
+	static func hasLocalCertificates() -> Bool {
+		getUrl("server", ext: "crt") != nil
+			&& getUrl("server", ext: "pem") != nil
+			&& installHost(from: commonName(at: getUrl("commonName", ext: "txt"))) != nil
+	}
+
+	private static func commonName(at url: URL?) -> String? {
+		guard let url else { return nil }
+		return try? String(contentsOf: url, encoding: .utf8)
 	}
 	
 	func tls() throws -> TLSConfiguration? {
@@ -80,6 +114,17 @@ extension ServerInstaller {
 		
 		return try? String(contentsOf: url, encoding: .utf8)
 			.trimmingCharacters(in: .whitespacesAndNewlines)
+	}
+}
+
+enum ServerInstallerError: LocalizedError {
+	case missingCertificates
+
+	var errorDescription: String? {
+		switch self {
+		case .missingCertificates:
+			"Fully Local install needs the SSL certificates. Update them in Settings → Installation and try again."
+		}
 	}
 }
 
