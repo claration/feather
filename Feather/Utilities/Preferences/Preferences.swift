@@ -45,8 +45,8 @@ import CsignKit
 	@Preference(key: "Feather.serverMethod", defaultValue: 1)
 	internal static var serverMethod: Int
 	
-	@Preference(key: "Feather.installation.remoteUrl", defaultValue: "https://api.palera.in")
-	internal static var serverRemoteUrl: String
+	@Preference(key: "Feather.installation.__remoteUrl", defaultValue: "https://api.palera.in")
+	internal static var __serverRemoteUrl: String
 	
 	// MARK: Archive
 	

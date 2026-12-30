@@ -6,9 +6,23 @@
 //
 
 import UIKit
+import UniformTypeIdentifiers
+@preconcurrency import IDeviceObjc
 
 internal final class SettingsInstallationViewController: ThemedTableViewController {
 	
+	private var pairingTask: Task<Void, Never>? {
+		didSet {
+			if Preferences.installationMethod == 1 {
+				tableView.reconfigureRows(at: [IndexPath(row: 0, section: 1)])
+			}
+		}
+	}
+
+	deinit {
+		pairingTask?.cancel()
+	}
+
 	private var hasPairingFile: Bool {
 		FileManager.default.fileExists(
 			atPath: FileManager.default.pairingFile().relativePath
@@ -48,8 +62,7 @@ extension SettingsInstallationViewController {
 			}
 		case 1:
 			switch section {
-			case 1: return 3
-			case 2: return 2
+			case 1, 2: return 2
 			case 3: return 1
 			default: return 0
 			}
@@ -108,7 +121,7 @@ extension SettingsInstallationViewController {
 				cell.accessoryView = control
 				control.sizeToFit()
 			case (1, 1):
-				content.text = "Force Localhost Address"
+				content.text = "Localhost Address"
 				
 				let toggle = UISwitch()
 				toggle.isOn = Preferences.forceLocalhostAddress
@@ -121,14 +134,18 @@ extension SettingsInstallationViewController {
 			case (1, 0):
 				cell.selectionStyle = .default
 				
-				content.text = hasPairingFile ? "Pair Again" : "Pair"
-				content.textProperties.color = .tintColor
+				if pairingTask != nil {
+					content.text = "Stop Pairing"
+					content.textProperties.color = .systemRed
+				} else {
+					content.text = hasPairingFile ? "Start Pairing Again" : "Start Pairing"
+					content.textProperties.color = .tintColor
+				}
 			case (1, 1):
 				cell.selectionStyle = .default
 				
 				content.text = "Import Pairing File"
 				content.textProperties.color = .tintColor
-//			case (1, 2):
 			case (2, 0):
 				cell.selectionStyle = .default
 				
@@ -158,18 +175,7 @@ extension SettingsInstallationViewController {
 		case 1:
 			switch (indexPath.section, indexPath.row) {
 			case (1, 0):
-				#warning("TODO: do an alert so the user goes to developer options etc")
-				Task {
-					do {
-						try await initiatePairing()
-					} catch {
-						UIAlertController.showAlert(
-							title: "Failed to Initilaize Pairing", 
-							message: error.localizedDescription, 
-							on: self
-						)
-					}
-				}
+				togglePairing()
 			case (1, 1):
 				let vc = UIDocumentPickerViewController(forOpeningContentTypes: [.propertyList], asCopy: true)
 				vc.delegate = self
@@ -195,11 +201,9 @@ extension SettingsInstallationViewController: UIDocumentPickerDelegate {
 		guard let url = urls.first else { return }
 		
 		do {
-			if FileManager.default.fileExists(atPath: url.path) {
-				_ = try FileManager.default.replaceItemAt(url, withItemAt: url)
-			} else {
-				try FileManager.default.moveItem(at: url, to: FileManager.default.pairingFile())
-			}
+			let data = try Data(contentsOf: url)
+			try data.write(to: FileManager.default.pairingFile(), options: .atomic)
+			stopPairing()
 		} catch {
 			UIAlertController.showAlert(
 				title: "Failed to Import Pairing", 
@@ -207,8 +211,6 @@ extension SettingsInstallationViewController: UIDocumentPickerDelegate {
 				on: self
 			)
 		}
-		
-		self.tableView.animatedReloadData()
 	}
 }
 
@@ -216,18 +218,45 @@ extension SettingsInstallationViewController {
 
 	// MARK: Actions
 
-	@objc private func setInstallationMethod(_ sender: UISegmentedControl) {
-		Preferences.installationMethod = sender.selectedSegmentIndex
-		self.tableView.animatedReloadData()
-		
-		#warning("TOODOOO: ADD SWITCH BACK SHITTTTTTTT")
-		if Preferences.installationMethod == 1 {
+	private func stopPairing() {
+		pairingTask?.cancel()
+		pairingTask = nil
+	}
+
+	private func togglePairing() {
+		if pairingTask != nil {
+			stopPairing()
+			return
+		}
+
+		guard #available(iOS 27, *) else {
 			UIAlertController.showAlert(
-				title: "Advanced Installation Method", 
-				message: "", 
+				title: "Pairing Unavailable",
+				message: "Pairing is not supported on iOS 26 or earlier.",
 				on: self
 			)
+			return
 		}
+
+		pairingTask = Task { [weak self] in
+			do {
+				let data = try await initiatePairing()
+				try Task.checkCancellation()
+				try data.write(to: FileManager.default.pairingFile(), options: .atomic)
+			} catch {
+				guard let self, !Task.isCancelled else { return }
+				UIAlertController.showAlert(title: "Failed to Pair", message: error.localizedDescription, on: self)
+			}
+			self?.pairingTask = nil
+		}
+	}
+
+	@objc private func setInstallationMethod(_ sender: UISegmentedControl) {
+		Preferences.installationMethod = sender.selectedSegmentIndex
+		if sender.selectedSegmentIndex != 1 {
+			stopPairing()
+		}
+		self.tableView.animatedReloadData()
 	}
 	
 	@objc private func setServerMethod(_ sender: UISegmentedControl) {
@@ -239,23 +268,22 @@ extension SettingsInstallationViewController {
 	}
 }
 
-@preconcurrency import IDeviceObjc
-
 extension PairableHostCancelToken: @unchecked @retroactive Sendable {}
 
-fileprivate func initiatePairing() async throws {
-	let token = PairableHostCancelToken()
+@concurrent fileprivate func initiatePairing() async throws -> Data {
+	guard let token = PairableHostCancelToken() else {
+		throw CocoaError(.featureUnsupported)
+	}
 
-	let task = Task.detached {
-		try PairableHost.acceptPairing(
+	return try await withTaskCancellationHandler {
+		try Task.checkCancellation()
+		let result = try PairableHost.acceptPairing(
 			withName: "Feather",
 			model: nil,
 			port: 0,
 			allowsPinlessPairing: false,
 			cancelToken: token
 		) { pin in
-			print("[Feather] PIN: \(pin)")
-			
 			let content = UNMutableNotificationContent()
 			content.title = "Pairing PIN"
 			content.body = "Your pairing PIN is \(pin)"
@@ -269,10 +297,10 @@ fileprivate func initiatePairing() async throws {
 			
 			UNUserNotificationCenter.current().add(request)
 		}
+		return try result.pairingFile.serializedData()
+	} onCancel: {
+		token.signal()
 	}
-
-	let result = try await task.value		
-	try result.pairingFile.write(toPath: FileManager.default.pairingFile().relativePath)
 }
 
 fileprivate func requestNotificationPermissions() {
