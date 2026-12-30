@@ -359,9 +359,9 @@ extension ASRepository {
 		}
 		
 		public var currentName: String {
-			var name = name ?? "Unknown"
+			var name = name ?? "???"
 			// additional check for blank names
-			if name.isEmpty { name = "Unknown" }
+			if name.isEmpty { name = "???" }
 			
 			if let id, id.hasSuffix("Beta") {
 				name += " (BETA)"
@@ -388,7 +388,7 @@ extension ASRepository {
 		
 		// "UNIQUE" hahaha
 		public var currentUniqueId: String {
-			"\(id ?? uuid.uuidString).\(downloadURL?.absoluteString ?? uuid.uuidString)"
+			"\(id ?? uuid.uuidString).\(downloadURL?.absoluteString ?? uuid.uuidString)".md5
 		}
 
 		public struct Version: Decodable, Hashable, Identifiable, Comparable, Sendable {

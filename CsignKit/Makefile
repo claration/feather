@@ -1,0 +1,83 @@
+.PHONY: all csign package clean
+
+BUILD_TYPE        ?= Debug
+
+CMAKE_SYSROOT     ?=
+CROSS_HOST_TRIPLE ?=
+JOBS              ?= 1
+
+PLATFORM ?= host
+
+UNAME_S := $(shell uname -s)
+
+ifneq ($(strip $(CROSS_HOST_TRIPLE)),)
+	CROSS_ARCH := $(firstword $(subst -, ,$(CROSS_HOST_TRIPLE)))
+
+	TOOLCHAIN_PREFIX := $(CROSS_HOST_TRIPLE)
+	TOOLCHAIN_DIR    := $(CURDIR)/$(TOOLCHAIN_PREFIX)
+	TOOLCHAIN_BIN    := $(TOOLCHAIN_DIR)/bin
+
+	export PATH := $(TOOLCHAIN_BIN):$(PATH)
+
+	CC  := $(TOOLCHAIN_PREFIX)-gcc
+	CXX := $(TOOLCHAIN_PREFIX)-g++
+	export CC CXX
+
+	ifeq ($(strip $(CMAKE_SYSROOT)),)
+		CMAKE_SYSROOT := $(shell $(TOOLCHAIN_BIN)/$(TOOLCHAIN_PREFIX)-gcc -print-sysroot 2>/dev/null)
+	endif
+
+	CMAKE_CROSS_ARGS := \
+		-DCMAKE_SYSTEM_NAME=Linux \
+		-DCMAKE_SYSTEM_PROCESSOR="$(CROSS_ARCH)" \
+		-DCMAKE_C_COMPILER="$(TOOLCHAIN_BIN)/$(CC)" \
+		-DCMAKE_CXX_COMPILER="$(TOOLCHAIN_BIN)/$(CXX)"
+else
+	CMAKE_CROSS_ARGS :=
+endif
+
+ifeq ($(PLATFORM),iphoneos)
+	ifneq ($(UNAME_S),Darwin)
+		$(error iOS targets are only supported on macOS)
+	endif
+
+	CMAKE_GENERATOR := -G Xcode
+	APPLE_SYSROOT := $(shell xcrun --sdk iphoneos --show-sdk-path)
+
+	CMAKE_PLATFORM_ARGS := \
+		-DCMAKE_SYSTEM_NAME=iOS \
+		-DCMAKE_OSX_SYSROOT="$(APPLE_SYSROOT)" \
+		-DCMAKE_OSX_ARCHITECTURES=arm64
+
+else ifeq ($(UNAME_S),Windows_NT)
+	CMAKE_GENERATOR := -G "MinGW Makefiles"
+else
+	CMAKE_GENERATOR :=
+endif
+
+CMAKE_ARGS := \
+	$(CMAKE_GENERATOR) \
+	-DCROSS_HOST_TRIPLE="$(CROSS_HOST_TRIPLE)" \
+	-DCMAKE_BUILD_TYPE="$(BUILD_TYPE)" \
+	$(CMAKE_CROSS_ARGS) \
+	$(CMAKE_PLATFORM_ARGS)
+
+ifneq ($(strip $(CMAKE_SYSROOT)),)
+	CMAKE_ARGS += -DCMAKE_SYSROOT="$(CMAKE_SYSROOT)"
+endif
+
+ifneq ($(strip $(JOBS)),)
+	BUILD_ARGS := --parallel $(JOBS)
+endif
+
+all: csign
+
+csign:
+	@cmake -S . -B build $(CMAKE_ARGS)
+	@cmake --build build $(BUILD_ARGS)
+
+package: csign
+	cpack --config build/CPackConfig.cmake -C $(BUILD_TYPE)
+
+clean:
+	@rm -rf build
