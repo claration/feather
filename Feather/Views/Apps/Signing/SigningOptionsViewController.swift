@@ -44,81 +44,60 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 					save: save
 				)
 			}
+
+			@MainActor static func plist(
+				_ path: WritableKeyPath<csign.SignOptions, Int>,
+				save: @escaping @MainActor (Int) -> Void
+			) -> Self {
+				.segmented(
+					choices: [("OFF", 2), ("/", 0), ("ON", 1)],
+					get: { $0.options[keyPath: path] },
+					set: { $0.options[keyPath: path] = $1 },
+					save: save
+				)
+			}
 		}
 	}
 
 	private static let rows: [_OptionRow] = [
-		_OptionRow(
-			title: "Signing Type",
-			footer: "",
-			symbol: "signature",
-			color: .systemGray,
-			control: .segmented(
-				choices: [("/", 0), ("AdHoc", 1)],
-				get: { $0.signingType },
-				set: { $0.signingType = $1 },
-				save: { Preferences.signingType = $0 }
-			)
-		),
-		
-		_OptionRow(
-			title: "Force SDK Version",
-			footer: "Default keeps the SDK version recorded in the app.",
-			symbol: "hammer.fill",
-			color: .systemBlue,
-			control: .segmented(
-				choices: [("/", 0), ("26", 26), ("27", 27)],
-				get: { $0.options.forceSdkVersion },
-				set: { $0.options.forceSdkVersion = $1 },
-				save: { Preferences.forceSdkVersion = $0 }
-			)
-		),
 
 		// MARK: Info.plist edits
-		
-		_OptionRow(
-			title: "Force Minimum Requirement",
-			footer: "Sets the apps minimum requirements to 7.0+.",
-			symbol: "iphone",
-			color: .systemGray,
-			control: .toggle(\.forceMinimumRequirement) { Preferences.forceMinimumRequirement = $0 }
-		),
 
 		_OptionRow(
-			title: "Force File Sharing",
+			title: "File Sharing",
 			footer: "Allows file sharing within the Files app.",
 			symbol: "folder.fill",
 			color: .systemBlue,
-			control: .toggle(\.forceFilesSharing) { Preferences.forceFilesSharing = $0 }
+			control: .plist(\.forceFilesSharing) { Preferences.forceFilesSharing = $0 }
 		),
 		_OptionRow(
-			title: "Force iTunes File Sharing",
+			title: "iTunes File Sharing",
 			footer: "Allows file sharing within iTunes & Finder.",
 			symbol: "desktopcomputer",
 			color: .systemBlue,
-			control: .toggle(\.forceItunesFilesSharing) { Preferences.forceItunesFilesSharing = $0 }
+			control: .plist(\.forceItunesFilesSharing) { Preferences.forceItunesFilesSharing = $0 }
 		),
 		_OptionRow(
-			title: "Force Pro Motions",
-			footer: "Allows Pro Motion to be used within the app.",
+			title: "Pro Motion",
+			footer: "Allows ProMotion to be used within the app.",
 			symbol: "speedometer",
 			color: .systemGreen,
-			control: .toggle(\.forceProMotion) { Preferences.forceProMotion = $0 }
+			control: .plist(\.forceProMotion) { Preferences.forceProMotion = $0 }
 		),
 		_OptionRow(
-			title: "Force Game Mode",
+			title: "Game Mode",
 			footer: "Allows Game Mode to be used within the app.",
 			symbol: "gamecontroller.fill",
 			color: .systemPurple,
-			control: .toggle(\.forceGameMode) { Preferences.forceGameMode = $0 }
+			control: .plist(\.forceGameMode) { Preferences.forceGameMode = $0 }
 		),
 
 		_OptionRow(
-			title: "Force iPad Fullscreen",
+			title: "iPad Fullscreen",
 			footer: "Enables apps to be properly fullscreen on iPads.",
 			symbol: "arrow.up.left.and.arrow.down.right",
 			color: .systemBlue,
-			control: .toggle(\.forceIpadFullscreen) { Preferences.forceIpadFullscreen = $0 }
+			control: .plist(\.forceIpadFullscreen) { Preferences.forceIpadFullscreen = $0 }
 		),
 
 		_OptionRow(
@@ -127,6 +106,14 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 			symbol: "link",
 			color: .systemGray,
 			control: .toggle(\.removeUrlSchemes) { Preferences.removeUrlSchemes = $0 }
+		),
+		
+		_OptionRow(
+			title: "Minimum Requirement",
+			footer: "Sets the apps minimum requirements to 7.0+.",
+			symbol: "iphone",
+			color: .systemGray,
+			control: .toggle(\.forceMinimumRequirement) { Preferences.forceMinimumRequirement = $0 }
 		),
 		
 		// MARK: Bundle edits
@@ -172,6 +159,30 @@ internal final class SigningOptionsViewController: ThemedTableViewController {
 			symbol: "cpu.fill",
 			color: .systemGray,
 			control: .toggle(\.fixSlices) { Preferences.fixSlices = $0 }
+		),
+		_OptionRow(
+			title: "Signing Type",
+			footer: "",
+			symbol: "signature",
+			color: .systemGray,
+			control: .segmented(
+				choices: [("/", 0), ("AdHoc", 1)],
+				get: { $0.signingType },
+				set: { $0.signingType = $1 },
+				save: { Preferences.signingType = $0 }
+			)
+		),
+		_OptionRow(
+			title: "SDK Version",
+			footer: "Default keeps the SDK version recorded in the app.",
+			symbol: "hammer.fill",
+			color: .systemBlue,
+			control: .segmented(
+				choices: [("/", 0), ("26", 26), ("27", 27)],
+				get: { $0.options.forceSdkVersion },
+				set: { $0.options.forceSdkVersion = $1 },
+				save: { Preferences.forceSdkVersion = $0 }
+			)
 		)
 	]
 

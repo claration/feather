@@ -24,7 +24,13 @@ internal final class SigningViewController: UIViewController {
 	private var tweakPaths: [URL] = []
 
 	private var selectedCertificate: CertificatePair? {
-		guard let certs = fetchedResultsController.fetchedObjects, certs.indices.contains(selectedCert) else { return nil }
+		guard 
+			let certs = fetchedResultsController.fetchedObjects, 
+			certs.indices.contains(selectedCert) 
+		else { 
+			return nil 
+		}
+		
 		return certs[selectedCert]
 	}
 
@@ -265,9 +271,26 @@ extension SigningViewController: UITableViewDataSource, UITableViewDelegate {
 		case (1, 0):
 			cell.accessoryType = .none
 			cell.selectionStyle = .none
+
+			if cell.contentView.gestureRecognizers?.contains(where: { 
+				$0 is UISwipeGestureRecognizer 
+			}) != true {
+				for direction in [UISwipeGestureRecognizer.Direction.left, .right] {
+					let swipe = UISwipeGestureRecognizer(
+						target: self, 
+						action: #selector(swipeCertificate(_:))
+					)
+					
+					swipe.direction = direction
+					cell.contentView.addGestureRecognizer(swipe)
+				}
+			}
 			
 			if let certificateCell = cell as? CertificateCell, let selectedCertificate {
-				certificateCell.configure(with: selectedCertificate, isSelected: true)
+				certificateCell.configure(
+					with: selectedCertificate,
+					isSelected: selectedCert == Preferences.selectedCert
+				)
 			}
 		default:
 			var content = cell.defaultContentConfiguration()
@@ -379,6 +402,24 @@ extension SigningViewController {
 	@objc private func closeSheet() {
 		self.dismiss(animated: true)
 	}
+
+	@objc private func swipeCertificate(_ swipe: UISwipeGestureRecognizer) {
+		guard let certs = fetchedResultsController.fetchedObjects, !certs.isEmpty else { return }
+		if certs.indices.contains(selectedCert) {
+			guard certs.count > 1 else { return }
+			let offset = swipe.direction == .left ? 1 : -1
+			selectedCert = (selectedCert + offset + certs.count) % certs.count
+		} else {
+			selectedCert = 0
+		}
+		
+		UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+		
+		tableView.reloadRows(
+			at: [IndexPath(row: 0, section: 1)], 
+			with: swipe.direction == .left ? .left : .right
+		)
+	}
 	
 	@objc private func expandTapped() { 
 		expandSheet() 
@@ -427,22 +468,17 @@ extension SigningViewController {
 	private func performPrimaryAction() {
 		guard primaryButton.isEnabled else { return }
 		primaryButton.isEnabled = false
-		self.tableView.isUserInteractionEnabled = false
+		tableView.isUserInteractionEnabled = false
 
 		Task {
 			do {
-				guard 
-					let directory = Storage.shared.getUuidDirectory(for: app),
-					let url = Storage.getAppDirectory(in: directory) 
-				else {
+				guard let url = Storage.shared.getAppDirectory(for: app) else {
 					throw StorageError.appDoesntExist
 				}
-				
-				nonisolated(unsafe) var options = signingOptions
-				let certificate: CertificatePair?
-				if signingType == 1 {
-					certificate = nil
-				} else {
+
+				var certificate: CertificatePair?
+				var credentials: (URL, URL, String?)?
+				if signingType != 1 {
 					guard
 						let cert = selectedCertificate,
 						let certURL = Storage.shared.getFile(.certificate, from: cert),
@@ -451,7 +487,7 @@ extension SigningViewController {
 						throw StorageError.certificateInvalid("Select a certificate and provisioning profile in Settings.")
 					}
 					certificate = cert
-					try await Self.loadCertificate(certURL, profile: provURL, password: cert.password, options: &options)
+					credentials = (certURL, provURL, cert.password)
 				}
 
 				let hasDebs = tweakPaths.contains { $0.pathExtension.lowercased() == "deb" }
@@ -460,84 +496,77 @@ extension SigningViewController {
 					primaryButton.setTitle("Extracting Tweaks...")
 				}
 
-				try await Self.extractTweaks(filePaths: tweakPaths, options: &options)
-
-				let outPath = try await Self.sign(url, options: options) { [primaryButton] progress in
+				nonisolated(unsafe) let options = signingOptions
+				let title = app.name.map { "Signing \($0)" } ?? "Signing"
+				let output = try await Self.sign(
+					url,
+					options: options,
+					credentials: credentials,
+					tweaks: tweakPaths
+				) { [primaryButton] progress in
 					DispatchQueue.main.async {
 						primaryButton.setProgress(hasDebs ? 0.1 + 0.9 * progress : progress, animated: true)
-						primaryButton.setTitle(self.app.name.map { "Signing \($0)" } ?? "Signing \(progress)")
+						if progress == 0 { primaryButton.setTitle(title) }
 					}
 				}
 
-				try Storage.shared.addSigned(fileURL: outPath, certificate: certificate)
+				try Storage.shared.addSigned(fileURL: output, certificate: certificate)
 				closeSheet()
 			} catch {
 				primaryButton.isEnabled = true
-				self.tableView.isUserInteractionEnabled = true
+				tableView.isUserInteractionEnabled = true
 				primaryButton.setTitle(app.name.map { "Sign \($0)" } ?? "Sign")
 				primaryButton.setProgress(0, animated: true)
-				
-				UIAlertController.showAlert(
-					title: "Failed to sign app", 
-					message: error.localizedDescription, 
-					on: self
-				)
+				UIAlertController.showAlert(title: "Failed to sign app", message: error.localizedDescription, on: self)
 			}
-		}
-	}
-	
-	@concurrent private static func loadCertificate(
-		_ certURL: URL,
-		profile provURL: URL,
-		password: String?,
-		options: inout csign.SignOptions
-	) async throws {
-		let (identity, profile) = try csign.readCertificate(certURL: certURL, provURL: provURL, password: password)
-		options.identity = identity
-		options.profiles = .init([profile])
-	}
-
-	@concurrent private static func extractTweaks(
-		filePaths urls: [URL],
-		options: inout csign.SignOptions
-	) async throws {
-		guard !urls.isEmpty else { return }
-		var paths = urls.map { [$0] }
-
-		try await withThrowingTaskGroup(of: (Int, [URL]).self) { group in
-			for (index, url) in urls.enumerated() where url.pathExtension.lowercased() == "deb" {
-				group.addTask {
-					try Task.checkCancellation()
-					let directory = url.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
-					let tweaks = try FEArchive.sharedInstance().extractTweaks(url, to: directory)
-					return (index, tweaks)
-				}
-			}
-
-			for try await (index, tweaks) in group {
-				paths[index] = tweaks
-			}
-		}
-
-		var names = Set<String>()
-		for url in paths.joined() where names.insert(url.lastPathComponent).inserted {
-			options.injectPaths.push_back(std.string(url.path))
 		}
 	}
 
 	@concurrent private static func sign(
 		_ url: URL,
-		options: csign.SignOptions,
+		options: consuming csign.SignOptions,
+		credentials: (certURL: URL, provURL: URL, password: String?)?,
+		tweaks: [URL],
 		progress: @escaping @Sendable (Double) -> Void
 	) async throws -> URL {
+		if let credentials {
+			let (identity, profile) = try csign.readCertificate(
+				certURL: credentials.certURL,
+				provURL: credentials.provURL,
+				password: credentials.password
+			)
+			options.identity = identity
+			options.profiles = .init([profile])
+		}
+
+		var paths = tweaks.map { [$0] }
+		try await withThrowingTaskGroup(of: (Int, [URL]).self) { group in
+			for (index, file) in tweaks.enumerated() where file.pathExtension.lowercased() == "deb" {
+				group.addTask {
+					try Task.checkCancellation()
+					let directory = file.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+					return (index, try FEArchive.sharedInstance().extractTweaks(file, to: directory))
+				}
+			}
+
+			for try await (index, extracted) in group {
+				paths[index] = extracted
+			}
+		}
+
+		var names = Set<String>()
+		for path in paths.joined() where names.insert(path.lastPathComponent).inserted {
+			options.injectPaths.push_back(std.string(path.path))
+		}
+
 		var ipa = csign.Package.open(std.string(url.relativePath))
 		guard ipa.ok() else {
 			throw StorageError.appUnreadable(String(ipa.error))
 		}
 
-		let sign = csign.sign(&ipa.value, options, progress)
-		guard sign.ok() else {
-			throw StorageError.appUnreadable(String(sign.error))
+		let result = csign.sign(&ipa.value, options, progress)
+		guard result.ok() else {
+			throw StorageError.appUnreadable(String(result.error))
 		}
 
 		let outPath = FileManager.default.temporaryDirectory.appendingPathComponent(url.lastPathComponent)

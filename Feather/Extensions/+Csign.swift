@@ -18,7 +18,7 @@ extension csign {
 		let cert = csign.readFile(std.string(certURL.path))
 		guard cert.ok() else { throw StorageError.certificateInvalid(String(cert.error)) }
 
-		let identity = csign.Identity.fromP12(cert.value, std.string(password ?? ""))
+		let identity = csign.Identity.fromP12(cert.value, std.string(password))
 		guard identity.ok() else { throw StorageError.certificateInvalid(String(identity.error)) }
 
 		let provision = csign.readFile(std.string(provURL.path))

@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import CsignKit
 
 internal final class CertificateCell: UITableViewCell {
 	internal static let reuseIdentifier = String(describing: CertificateCell.self)
@@ -65,6 +66,9 @@ internal final class CertificateCell: UITableViewCell {
 			self.contentView.addSubview($0)
 		}
 
+		let bottom = pillStackView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
+		bottom.priority = UILayoutPriority(999)
+
 		NSLayoutConstraint.activate([
 			checkmarkImageView.topAnchor.constraint(equalTo: self.contentView.topAnchor, constant: 12),
 			checkmarkImageView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -16),
@@ -78,7 +82,7 @@ internal final class CertificateCell: UITableViewCell {
 			pillStackView.topAnchor.constraint(equalTo: stackView.bottomAnchor, constant: 8),
 			pillStackView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 16),
 			pillStackView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -16),
-			pillStackView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor, constant: -12)
+			bottom
 		])
 	}
 	

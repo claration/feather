@@ -101,20 +101,20 @@ import CsignKit
 	@Preference(key: "Feather.signing.forceMinimumRequirement", defaultValue: false)
 	internal static var forceMinimumRequirement: Bool
 	
-	@Preference(key: "Feather.signing.forceFilesSharing", defaultValue: false)
-	internal static var forceFilesSharing: Bool
+	@Preference(key: "Feather.signing.forceFilesSharing", defaultValue: 0)
+	internal static var forceFilesSharing: Int
 	
-	@Preference(key: "Feather.signing.forceItunesFilesSharing", defaultValue: false)
-	internal static var forceItunesFilesSharing: Bool
+	@Preference(key: "Feather.signing.forceItunesFilesSharing", defaultValue: 0)
+	internal static var forceItunesFilesSharing: Int
 	
-	@Preference(key: "Feather.signing.forceProMotion", defaultValue: false)
-	internal static var forceProMotion: Bool
+	@Preference(key: "Feather.signing.forceProMotion", defaultValue: 0)
+	internal static var forceProMotion: Int
 	
-	@Preference(key: "Feather.signing.forceGameMode", defaultValue: false)
-	internal static var forceGameMode: Bool
+	@Preference(key: "Feather.signing.forceGameMode", defaultValue: 0)
+	internal static var forceGameMode: Int
 	
-	@Preference(key: "Feather.signing.forceIpadFullscreen", defaultValue: false)
-	internal static var forceIpadFullscreen: Bool
+	@Preference(key: "Feather.signing.forceIpadFullscreen", defaultValue: 0)
+	internal static var forceIpadFullscreen: Int
 	
 	@Preference(key: "Feather.signing.removeUrlSchemes", defaultValue: false)
 	internal static var removeUrlSchemes: Bool
@@ -152,85 +152,65 @@ extension csign.SignOptions {
 	}
 
 	internal var forceMinimumRequirement: Bool {
-		get { self[plistFlag: "MinimumOSVersion", .string("7.0")] }
-		set { self[plistFlag: "MinimumOSVersion", .string("7.0")] = newValue }
+		get {
+			guard let edit = self[plistEdit: "MinimumOSVersion"] else { return false }
+			return !edit.remove && edit.value.type == .String && String(edit.value.s) == "7.0"
+		}
+		set {
+			self[plistEdit: "MinimumOSVersion"] = newValue
+				? .set(std.string("MinimumOSVersion"), csign.Value(std.string("7.0")))
+				: nil
+		}
 	}
 
-	internal var forceFilesSharing: Bool {
+	internal var forceFilesSharing: Int {
 		get { self[plistFlag: "UISupportsDocumentBrowser"] }
 		set { self[plistFlag: "UISupportsDocumentBrowser"] = newValue }
 	}
 
-	internal var forceItunesFilesSharing: Bool {
+	internal var forceItunesFilesSharing: Int {
 		get { self[plistFlag: "UIFileSharingEnabled"] }
 		set { self[plistFlag: "UIFileSharingEnabled"] = newValue }
 	}
 
-	internal var forceProMotion: Bool {
+	internal var forceProMotion: Int {
 		get { self[plistFlag: "CADisableMinimumFrameDurationOnPhone"] }
 		set { self[plistFlag: "CADisableMinimumFrameDurationOnPhone"] = newValue }
 	}
 
-	internal var forceGameMode: Bool {
+	internal var forceGameMode: Int {
 		get { self[plistFlag: "GCSupportsGameMode"] }
 		set { self[plistFlag: "GCSupportsGameMode"] = newValue }
 	}
 
-	internal var forceIpadFullscreen: Bool {
+	internal var forceIpadFullscreen: Int {
 		get { self[plistFlag: "UIRequiresFullScreen"] }
 		set { self[plistFlag: "UIRequiresFullScreen"] = newValue }
 	}
 
 	internal var removeUrlSchemes: Bool {
-		get { self[plistFlag: "CFBundleURLTypes", .remove] }
-		set { self[plistFlag: "CFBundleURLTypes", .remove] = newValue }
+		get { self[plistEdit: "CFBundleURLTypes"]?.remove == true }
+		set { self[plistEdit: "CFBundleURLTypes"] = newValue ? .del(std.string("CFBundleURLTypes")) : nil }
 	}
 
-	private enum _PlistAction {
-		case bool(Bool)
-		case string(String)
-		case remove
-	}
-
-	private subscript(plistFlag key: String, _ action: _PlistAction = .bool(true)) -> Bool {
+	private subscript(plistFlag key: String) -> Int {
 		get {
-			guard let edit = infoEdits.last(where: { String($0.path) == key }) else { 
-				return false 
-			}
-
-			switch action {
-			case .bool(let value):
-				return !edit.remove && edit.value.type == .Bool && (edit.value.i != 0) == value
-			case .string(let value):
-				return !edit.remove && edit.value.type == .String && String(edit.value.s) == value
-			case .remove:
-				return edit.remove
-			}
+			guard let edit = self[plistEdit: key], !edit.remove, edit.value.type == .Bool else { return 0 }
+			return edit.value.i != 0 ? 1 : 2
 		}
 		set {
-			guard self[plistFlag: key, action] != newValue else { 
-				return 
+			self[plistEdit: key] = switch newValue {
+			case 1, 2: .set(std.string(key), csign.Value(newValue == 1))
+			default: nil
 			}
+		}
+	}
 
-			let remaining = infoEdits.filter { 
-				String($0.path) != key 
-			}
-			
-			infoEdits = .init()
-			for edit in remaining {
-				infoEdits.push_back(edit)
-			}
-
-			guard newValue else { return }
-			let path = std.string(key)
-			switch action {
-			case .bool(let value):
-				infoEdits.push_back(csign.PlistEdit.set(path, csign.Value(value)))
-			case .string(let value):
-				infoEdits.push_back(csign.PlistEdit.set(path, csign.Value(std.string(value))))
-			case .remove:
-				infoEdits.push_back(csign.PlistEdit.del(path))
-			}
+	private subscript(plistEdit key: String) -> csign.PlistEdit? {
+		get { infoEdits.last { String($0.path) == key } }
+		set {
+			infoEdits = .init(infoEdits.filter { String($0.path) != key })
+			if let newValue { infoEdits.push_back(newValue) }
 		}
 	}
 }
