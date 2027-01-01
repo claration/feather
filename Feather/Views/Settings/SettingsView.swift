@@ -55,6 +55,17 @@ struct SettingsView: View {
 						Label(.localized("App Icon"), systemImage: "app.badge")
 					}
 				}
+				
+				NBSection(.localized("OrbisSign Design")) {
+					NavigationLink(destination: OrbisDesignSettingsView()) {
+						Label(.localized("Design"), systemImage: "sparkles")
+					}
+					NavigationLink(destination: SmartSigningSettingsView()) {
+						Label(.localized("Smart Compatibility"), systemImage: "wand.and.stars")
+					}
+				} footer: {
+					Text(.localized("Liquid Glass, Apple Intelligence colors, True Black, animations, haptics and Smart Compatibility Mode."))
+				}
                 
 				NBSection(.localized("Certificates")) {
                     
@@ -83,8 +94,25 @@ struct SettingsView: View {
 					NavigationLink(destination: InstallationView()) {
 						Label(.localized("Installation"), systemImage: "arrow.down.circle")
 					}
+					NavigationLink(destination: SelfHostedOTAView()) {
+						Label(.localized("Self-Hosted OTA"), systemImage: "network")
+					}
+					NavigationLink(destination: InstallationDiagnosisHomeView()) {
+						Label(.localized("Installation Diagnosis"), systemImage: "stethoscope")
+					}
 				} footer: {
 					Text(.localized("Configure the apps way of installing, its zip compression levels, and custom modifications to apps."))
+				}
+                
+				NBSection(.localized("Storage & Privacy")) {
+					NavigationLink(destination: StorageManagementView()) {
+						Label(.localized("Storage Management"), systemImage: "internaldrive")
+					}
+					NavigationLink(destination: PrivacyView()) {
+						Label(.localized("Privacy & License"), systemImage: "hand.raised")
+					}
+				} footer: {
+					Text(.localized("Review storage usage, clear caches, and read how OrbisSign handles your data."))
 				}
                 
 				_directories()

@@ -21,13 +21,19 @@ struct CertificatesAddView: View {
 	@State private var _isImportingP12Presenting = false
 	@State private var _isImportingMobileProvisionPresenting = false
 	
+	var replaceTarget: CertificatePair? = nil
+	
+	init(replaceTarget: CertificatePair? = nil) {
+		self.replaceTarget = replaceTarget
+	}
+	
 	var saveButtonDisabled: Bool {
 		_p12URL == nil || _provisionURL == nil
 	}
 	
 	// MARK: Body
 	var body: some View {
-		NBNavigationView(.localized("New Certificate"), displayMode: .inline) {
+		NBNavigationView(replaceTarget == nil ? .localized("New Certificate") : .localized("Replace Certificate"), displayMode: .inline) {
 			Form {
 				NBSection(.localized("Files")) {
 					_importButton(.localized("Import Certificate File"), file: _p12URL) {
@@ -58,7 +64,9 @@ struct CertificatesAddView: View {
 				NBSection(.localized("Password")) {
 					SecureField(.localized("Enter Password"), text: $_p12Password)
 				} footer: {
-					Text(.localized("Enter the password associated with the private key. Leave it blank if theres no password required."))
+					Text(replaceTarget == nil
+						? .localized("Enter the password associated with the private key. Leave it blank if theres no password required.")
+						: .localized("Enter the password of the new .p12 file. The stored password is replaced safely in the Keychain."))
 				}
 				
 				Section {
@@ -132,6 +140,35 @@ extension CertificatesAddView {
 				title: .localized("Bad Password"),
 				message: .localized("Please check the password and try again.")
 			)
+			return
+		}
+		
+		if let target = replaceTarget {
+			let replaced = Storage.shared.replaceCertificateFiles(
+				for: target,
+				p12URL: p12URL,
+				provisionURL: provisionURL,
+				password: _p12Password
+			)
+			if replaced {
+				if !_certificateName.isEmpty {
+					target.nickname = _certificateName
+					Storage.shared.saveContext()
+				}
+				OrbisHaptics.notify(.success)
+				ActivityCenter.shared.record(
+					.localized("Certificate replaced"),
+					detail: target.nickname ?? "",
+					systemImage: "arrow.triangle.2.circlepath",
+					tintHex: "A855F7"
+				)
+				dismiss()
+			} else {
+				UIAlertController.showAlertWithOk(
+					title: .localized("Replace Certificate"),
+					message: .localized("The certificate files could not be replaced. Check the files and try again.")
+				)
+			}
 			return
 		}
 		

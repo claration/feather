@@ -18,6 +18,7 @@ struct InstallPreviewView: View {
 	@AppStorage("Feather.installationMethod") private var _installationMethod: Int = 0
 	@AppStorage("Feather.serverMethod") private var _serverMethod: Int = 0
 	@State private var _isWebviewPresenting = false
+	@State private var _isDiagnosisPresenting = false
 	@State private var progressTask: Task<Void, Never>?
 	
 	var app: AppInfoPresentable
@@ -48,6 +49,7 @@ struct InstallPreviewView: View {
 			InstallProgressView(app: app, viewModel: viewModel)
 			_status()
 			_button()
+			_diagnosisButton()
 		}
 		.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
 		.background(Color(UIColor.secondarySystemBackground))
@@ -55,6 +57,14 @@ struct InstallPreviewView: View {
 		.padding()
 		.sheet(isPresented: $_isWebviewPresenting) {
 			SafariRepresentableView(url: installer.pageEndpoint).ignoresSafeArea()
+		}
+		.sheet(isPresented: $_isDiagnosisPresenting) {
+			InstallationDiagnosisView(
+				app: app,
+				packageURL: installer.packageUrl,
+				manifestData: installer.installManifestData,
+				payloadURLString: installer.payloadEndpoint.absoluteString
+			)
 		}
 		.onReceive(viewModel.$status) { newStatus in
 			if _installationMethod == 0 {
@@ -86,6 +96,11 @@ struct InstallPreviewView: View {
 					#if !targetEnvironment(macCatalyst)
 					BackgroundAudioManager.shared.stop()
 					#endif
+					if case .broken(_) = newStatus {
+						DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+							_isDiagnosisPresenting = true
+						}
+					}
 				default:
 					break
 				}
@@ -107,6 +122,24 @@ struct InstallPreviewView: View {
 			BackgroundAudioManager.shared.stop()
 			#endif
 		}
+	}
+	
+	@ViewBuilder
+	private func _diagnosisButton() -> some View {
+		Button {
+			OrbisHaptics.impact(.light)
+			_isDiagnosisPresenting = true
+		} label: {
+			Label(.localized("Diagnose"), systemImage: "stethoscope")
+				.font(.caption.weight(.semibold))
+				.padding(.horizontal, 10)
+				.padding(.vertical, 6)
+				.background(.ultraThinMaterial, in: Capsule())
+		}
+		.buttonStyle(.plain)
+		.foregroundStyle(.primary)
+		.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+		.padding()
 	}
 	
 	@ViewBuilder
@@ -193,11 +226,10 @@ struct InstallPreviewView: View {
 				
 				await MainActor.run {
 					UIAlertController.showAlertWithOk(
-						title: .localized("Install"),
-						message: String(describing: error),
+						title: .localized("Installation"),
+						message: error.localizedDescription + "\n\n" + .localized("The installation diagnosis shows the concrete causes and solutions."),
 						action: {
-							HeartbeatManager.shared.start(true)
-							dismiss()
+							_isDiagnosisPresenting = true
 						}
 					)
 				}

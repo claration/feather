@@ -11,12 +11,13 @@ import NimbleViews
 // MARK: - View
 struct CertificatesCellView: View {
 	@State var data: Certificate?
+	@State private var _identity: CertificateIdentityInfo?
 	
 	@ObservedObject var cert: CertificatePair
 	
 	// MARK: Body
 	var body: some View {
-		VStack(spacing: 6) {
+		VStack(alignment: .leading, spacing: 6) {
 			let title = {
 				var title = cert.nickname ?? data?.Name ?? .localized("Unknown")
 				
@@ -33,14 +34,38 @@ struct CertificatesCellView: View {
 			)
 			
 			_certInfoPill(data: cert)
+			
+			if let identity = _identity {
+				VStack(alignment: .leading, spacing: 2) {
+					if !identity.commonName.isEmpty {
+						Text(identity.commonName)
+							.font(.caption2)
+							.foregroundStyle(.secondary)
+							.lineLimit(1)
+					}
+					if let team = identity.teamIdentifier ?? data?.TeamIdentifier.first {
+						Text(String.localized("Team ID: %@", arguments: team))
+							.font(.caption2.weight(.medium))
+							.foregroundStyle(.secondary)
+					}
+				}
+			}
 		}
-		.frame(height: 80)
+		.frame(minHeight: 80, alignment: .topLeading)
 		.contentTransition(.opacity)
 		.frame(maxWidth: .infinity, alignment: .leading)
 		.onAppear {
 			withAnimation {
 				data = Storage.shared.getProvisionFileDecoded(for: cert)
 			}
+		}
+		.task(id: cert.uuid) {
+			guard let url = Storage.shared.getFile(.certificate, from: cert) else { return }
+			let password = Storage.shared.password(for: cert)
+			let identity = await Task.detached(priority: .utility) {
+				CertificateInspector.inspect(p12URL: url, password: password)
+			}.value
+			_identity = identity
 		}
 	}
 }
@@ -66,6 +91,10 @@ extension CertificatesCellView {
 	
 	private func _buildPills(from cert: CertificatePair) -> [NBPillItem] {
 		var pills: [NBPillItem] = []
+		
+		if cert.isDefault == true {
+			pills.append(NBPillItem(title: .localized("Default"), icon: "star.fill", color: .yellow))
+		}
 		
 		if cert.ppQCheck == true {
 			pills.append(NBPillItem(title: .localized("PPQCheck"), icon: "checkmark.shield", color: .red))

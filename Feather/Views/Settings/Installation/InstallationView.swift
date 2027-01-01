@@ -36,6 +36,17 @@ struct InstallationView: View {
 			} else if _installationMethod == 1 {
 				TunnelView()
 			}
+			
+			NBSection(.localized("OTA Tools")) {
+				NavigationLink(destination: SelfHostedOTAView()) {
+					Label(.localized("Self-Hosted OTA"), systemImage: "network")
+				}
+				NavigationLink(destination: InstallationDiagnosisHomeView()) {
+					Label(.localized("Installation Diagnosis"), systemImage: "stethoscope")
+				}
+			} footer: {
+				Text(.localized("These tools extend the existing installation methods. The built-in server and idevice installation stay unchanged."))
+			}
 		}
 		.onChange(of: _installationMethod) { newValue in
 			guard newValue == 1 else { return }

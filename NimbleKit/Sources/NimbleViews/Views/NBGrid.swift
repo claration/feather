@@ -24,5 +24,6 @@ public struct NBGrid<Content>: View where Content: View {
 				_content
 			}.padding(.horizontal)
 		}
+		.nbOrbisSurface()
 	}
 }

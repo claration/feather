@@ -12,6 +12,8 @@ import Zsign
 // MARK: - View
 struct LibraryInfoView: View {
 	var app: AppInfoPresentable
+	@State private var _appSize: Int64?
+	@State private var _signingIssues: [SigningIssue]?
 	
 	// MARK: Body
 	var body: some View {
@@ -24,6 +26,7 @@ struct LibraryInfoView: View {
 				
 				_infoSection(for: app)
 				_certSection(for: app)
+				_signingStatusSection()
 				_bundleSection(for: app)
 				_executableSection(for: app)
 				
@@ -42,6 +45,9 @@ struct LibraryInfoView: View {
 			.toolbar {
 				NBToolbarButton(role: .close)
 			}
+		}
+		.task(id: app.uuid) {
+			await _loadDetails()
 		}
 	}
 }
@@ -67,6 +73,10 @@ extension LibraryInfoView {
 				_infoCell(.localized("Date Added"), desc: date.formatted())
 			}
 			
+			if let size = _appSize {
+				_infoCell(.localized("Size"), desc: _formatBytes(size))
+			}
+			
 			if 
 				let name = app.name, 
 				let appDirectory = Storage.shared.getAppDirectory(for: app),
@@ -86,6 +96,84 @@ extension LibraryInfoView {
 				)
 			}
 		}
+	}
+	
+	@ViewBuilder
+	private func _signingStatusSection() -> some View {
+		if app.isSigned {
+			NBSection(.localized("Signing Status")) {
+				if let issues = _signingIssues {
+					if issues.isEmpty {
+						HStack(alignment: .top, spacing: 10) {
+							Image(systemName: "checkmark.seal.fill")
+								.foregroundStyle(OrbisPalette.mint)
+							Text(.localized("Code signature and provisioning profile are valid."))
+								.font(.footnote)
+								.foregroundStyle(.secondary)
+						}
+					} else {
+						ForEach(issues) { issue in
+							OrbisIssueRow(
+								title: issue.title,
+								message: issue.message,
+								solution: issue.solution,
+								color: issue.severity == .error
+									? Color(red: 1.0, green: 0.27, blue: 0.23)
+									: OrbisPalette.amber,
+								systemImage: issue.severity == .error ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
+							)
+						}
+					}
+				} else {
+					HStack(spacing: 10) {
+						OrbisPulseRing()
+							.scaleEffect(0.6)
+							.frame(width: 18, height: 18)
+						Text(.localized("Inspecting signature…"))
+							.font(.footnote)
+							.foregroundStyle(.secondary)
+					}
+				}
+			}
+		}
+	}
+	
+	private func _loadDetails() async {
+		let directory = Storage.shared.getAppDirectory(for: app)
+		let size = await Task.detached(priority: .utility) {
+			guard let directory else { return Int64(0) }
+			return Self._directorySize(directory)
+		}.value
+		_appSize = size
+		
+		if app.isSigned {
+			_signingIssues = SmartSigningEngine.inspectSignedApp(app: app)
+		}
+	}
+	
+	private static func _directorySize(_ url: URL) -> Int64 {
+		let fm = FileManager.default
+		guard let enumerator = fm.enumerator(
+			at: url,
+			includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey],
+			options: [.skipsHiddenFiles]
+		) else {
+			return 0
+		}
+		var total: Int64 = 0
+		for case let fileURL as URL in enumerator {
+			let values = try? fileURL.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+			if values?.isRegularFile == true {
+				total += Int64(values?.fileSize ?? 0)
+			}
+		}
+		return total
+	}
+	
+	private func _formatBytes(_ value: Int64) -> String {
+		let formatter = ByteCountFormatter()
+		formatter.countStyle = .file
+		return formatter.string(fromByteCount: value)
 	}
 	
 	@ViewBuilder

@@ -33,6 +33,12 @@ enum FR {
 				try await handler.addToDatabase()
 				try? await handler.clean()
 				await MainActor.run {
+					ActivityCenter.shared.record(
+						.localized("IPA imported"),
+						detail: ipa.lastPathComponent,
+						systemImage: "tray.and.arrow.down.fill",
+						tintHex: "3B82F6"
+					)
 					completion(nil)
 				}
 			} catch {
@@ -61,11 +67,23 @@ enum FR {
 				try await handler.modify()
 				try? await handler.clean()
 				await MainActor.run {
+					ActivityCenter.shared.record(
+						.localized("App signed"),
+						detail: app.name ?? "",
+						systemImage: "signature",
+						tintHex: "A855F7"
+					)
 					completion(nil)
 				}
 			} catch {
 				try? await handler.clean()
 				await MainActor.run {
+					ActivityCenter.shared.record(
+						.localized("Signing failed"),
+						detail: error.localizedDescription,
+						systemImage: "exclamationmark.triangle.fill",
+						tintHex: "EC4899"
+					)
 					completion(error)
 				}
 			}
@@ -92,7 +110,14 @@ enum FR {
 			do {
 				try await handler.copy()
 				try await handler.addToDatabase()
+				CertificateInspector.invalidateCache()
 				await MainActor.run {
+					ActivityCenter.shared.record(
+						.localized("Certificate imported"),
+						detail: certificateName,
+						systemImage: "checkmark.seal.fill",
+						tintHex: "22D3EE"
+					)
 					completion(nil)
 				}
 			} catch {
@@ -170,6 +195,12 @@ enum FR {
 				
 				if !Storage.shared.sourceExists(id) {
 					Storage.shared.addSource(url, repository: data, id: id) { _ in
+						ActivityCenter.shared.record(
+							.localized("Repository added"),
+							detail: data.name ?? url.absoluteString,
+							systemImage: "globe.desk.fill",
+							tintHex: "6366F1"
+						)
 						competion()
 					}
 				} else {
@@ -206,7 +237,7 @@ enum FR {
 			
 			let urlStr = template
 				.replacingOccurrences(of: "$(BASE64_CERT)", with: encodedCert)
-				.replacingOccurrences(of: "$(PASSWORD)", with: certificate.password ?? "")
+				.replacingOccurrences(of: "$(PASSWORD)", with: Storage.shared.password(for: certificate))
 			
 			guard let callbackUrl = URL(string: urlStr) else {
 				return

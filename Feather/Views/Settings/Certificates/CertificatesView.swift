@@ -17,6 +17,8 @@ struct CertificatesView: View {
 	@State private var _isSelectedInfoPresenting: CertificatePair?
 	@State private var _certToRename: CertificatePair?
 	@State private var _newNickname: String = ""
+	@State private var _certToReplace: CertificatePair?
+	@State private var _isReplacingPresenting = false
 
 	// MARK: Fetch
 	@FetchRequest(
@@ -77,6 +79,11 @@ struct CertificatesView: View {
 		.sheet(isPresented: $_isAddingPresenting) {
 			CertificatesAddView()
 				.presentationDetents([.medium])
+		}
+		.sheet(isPresented: $_isReplacingPresenting) {
+			if let cert = _certToReplace {
+				CertificatesAddView(replaceTarget: cert)
+			}
 		}
 		.alert(.localized("Change Nickname"), isPresented: $_isRenamingPresenting, presenting: _certToRename) { cert in
 			TextField(.localized("Nickname"), text: $_newNickname)
@@ -149,6 +156,20 @@ extension CertificatesView {
 			_newNickname = cert.nickname ?? ""
 			_certToRename = cert
 			_isRenamingPresenting = true
+		}
+		Button(.localized("Set as Default"), systemImage: "star") {
+			Storage.shared.setDefaultCertificate(cert)
+			OrbisHaptics.notify(.success)
+			ActivityCenter.shared.record(
+				.localized("Default certificate changed"),
+				detail: cert.nickname ?? "",
+				systemImage: "star.fill",
+				tintHex: "F59E0B"
+			)
+		}
+		Button(.localized("Replace Files"), systemImage: "arrow.triangle.2.circlepath") {
+			_certToReplace = cert
+			_isReplacingPresenting = true
 		}
 		Divider()
 		Button(.localized("Check Revokage"), systemImage: "person.text.rectangle") {

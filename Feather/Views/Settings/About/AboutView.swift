@@ -35,10 +35,10 @@ struct AboutView: View {
 				VStack {
 					FRAppIconView(size: 72)
 					
-					Text(Bundle.main.exec)
+					Text(verbatim: "OrbisSign")
 						.font(.largeTitle)
 						.bold()
-						.foregroundStyle(Color.accentColor)
+						.foregroundStyle(OrbisPalette.intelligenceFullGradient)
 					
 					HStack(spacing: 4) {
 						Text(.localized("Version"))
@@ -50,6 +50,20 @@ struct AboutView: View {
 			}
 			.frame(maxWidth: .infinity)
 			.listRowBackground(EmptyView())
+			
+			NBSection(.localized("OrbisSign")) {
+				Text(.localized("OrbisSign is a modern redesign built on Feather. It adds Liquid Glass surfaces, Apple Intelligence colors, True Black, Smart Compatibility Mode, self-hosted OTA tools and installation diagnostics while keeping Feather's signing engine, Zsign integration and local architecture."))
+					.font(.footnote)
+					.foregroundStyle(.secondary)
+				Button(.localized("Feather on GitHub"), systemImage: "safari") {
+					UIApplication.open("https://github.com/claration/Feather")
+				}
+				Button(.localized("GNU GPL-3.0 License"), systemImage: "doc.text") {
+					UIApplication.open("https://www.gnu.org/licenses/gpl-3.0.html")
+				}
+			} footer: {
+				Text(.localized("Feather by Samara and contributors is licensed under GPL-3.0. OrbisSign keeps the same license and all copyright notices."))
+			}
 			
 			NBSection(.localized("Credits")) {
 				ForEach(_credits, id: \.github) { credit in

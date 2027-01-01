@@ -11,6 +11,12 @@ import SwiftUI
 struct AppearanceTintColorView: View {
 	@AppStorage("Feather.userTintColor") private var _selectedColorHex: String = "#848ef9"
 	private let _tintOptions: [(name: String, hex: String)] = [
+		("Intelligence Violet", "#A855F7"),
+		("Intelligence Indigo", "#6366F1"),
+		("Intelligence Blue", "#3B82F6"),
+		("Intelligence Cyan", "#22D3EE"),
+		("Intelligence Pink", "#EC4899"),
+		("Intelligence Magenta", "#D946EF"),
 		("Default", 		"#848ef9"),
 		("V2", 				"#B496DC"),
 		("Berry",   		"#ff7a83"),

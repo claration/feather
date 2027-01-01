@@ -564,16 +564,26 @@ enum SigningFileHandlerError: Error, LocalizedError {
 	case appNotFound
 	case infoPlistNotFound
 	case missingCertifcate
+	case missingProvisioningProfile
+	case missingCertificateFile
+	case invalidCertificatePassword
 	case disinjectFailed
 	case signFailed
+	case signatureVerificationFailed
+	case missingEmbeddedProvision
 	
 	var errorDescription: String? {
 		switch self {
 		case .appNotFound: "Unable to locate bundle path."
 		case .infoPlistNotFound: "Unable to locate info.plist path."
 		case .missingCertifcate: "No certificate was specified."
+		case .missingProvisioningProfile: "The provisioning profile for the selected certificate is missing."
+		case .missingCertificateFile: "The .p12 file for the selected certificate is missing."
+		case .invalidCertificatePassword: "The certificate could not be unlocked with the stored password."
 		case .disinjectFailed: "Removing mach-O load paths failed."
-		case .signFailed: "Signing failed."
+		case .signFailed: "Zsign could not sign the app. Check the certificate, provisioning profile and entitlements."
+		case .signatureVerificationFailed: "Signing finished, but the app executable has no valid code signature."
+		case .missingEmbeddedProvision: "Signing finished, but the provisioning profile was not embedded into the app."
 		}
 	}
 }

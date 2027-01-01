@@ -20,6 +20,9 @@ struct SigningView: View {
 	@State private var _isFilePickerPresenting = false
 	@State private var _isImagePickerPresenting = false
 	@State private var _isSigning = false
+	@State private var _isDiagnosing = false
+	@State private var _isDiagnosisPresenting = false
+	@AppStorage(OrbisPreferences.smartCompatibilityKey) private var _smartMode: Bool = true
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
 	
@@ -49,6 +52,7 @@ struct SigningView: View {
 			Form {
 				_customizationOptions(for: app)
 				_cert()
+				_smartCompatibilityOptions()
 				_customizationProperties(for: app)
 				
 				// horrible
@@ -67,7 +71,7 @@ struct SigningView: View {
 							Button {
 								_start()
 							} label: {
-								NBSheetButton(title: .localized("Start Signing"), style: .prominent)
+								NBSheetButton(title: _isDiagnosing ? .localized("Checking…") : .localized("Start Signing"), style: .prominent)
 									.padding()
 							}
 							.buttonStyle(.plain)
@@ -104,6 +108,19 @@ struct SigningView: View {
 					}
 				)
 				.ignoresSafeArea()
+			}
+			.sheet(isPresented: $_isDiagnosisPresenting) {
+				SmartSigningDiagnosisView(
+					app: app,
+					options: $_temporaryOptions,
+					certificateIndex: $_temporaryCertificate,
+					onProceed: {
+						_isDiagnosisPresenting = false
+						DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+							_performSigning()
+						}
+					}
+				)
 			}
 			.photosPicker(isPresented: $_isImagePickerPresenting, selection: $_selectedPhoto)
 			.onChange(of: _selectedPhoto) { newValue in
@@ -209,6 +226,26 @@ extension SigningView {
 	}
 	
 	@ViewBuilder
+	private func _smartCompatibilityOptions() -> some View {
+		NBSection(.localized("Smart Compatibility")) {
+			Toggle(isOn: $_smartMode) {
+				Label(.localized("Smart Compatibility Mode"), systemImage: "sparkles")
+			}
+			.onChange(of: _smartMode) { _ in
+				OrbisHaptics.selection()
+			}
+			Button {
+				_isDiagnosisPresenting = true
+			} label: {
+				Label(.localized("Check Compatibility"), systemImage: "stethoscope")
+			}
+			.disabled(_isDiagnosing)
+		} footer: {
+			Text(.localized("Checks the certificate, profile, Bundle ID, app extensions and entitlements before signing. Problems are collected, fixes are suggested, applied and checked again."))
+		}
+	}
+	
+	@ViewBuilder
 	private func _customizationProperties(for app: AppInfoPresentable) -> some View {
 		NBSection(.localized("Advanced")) {
 			DisclosureGroup(.localized("Modify")) {
@@ -275,6 +312,87 @@ extension SigningView {
 			return
 		}
 
+		guard _smartMode, _temporaryOptions.signingOption == .default else {
+			_performSigning()
+			return
+		}
+
+		_smartStartDiagnose()
+	}
+
+	/// Smart Compatibility Mode: diagnose, apply clear fixes, re-check, then sign or ask.
+	private func _smartStartDiagnose() {
+		guard !_isDiagnosing else { return }
+		_isDiagnosing = true
+		OrbisHaptics.impact(.light)
+
+		let app = self.app
+		let initialOptions = _temporaryOptions
+		let initialIndex = _temporaryCertificate
+		let allCertificates = certificates.map { CertificateSnapshot(cert: $0) }
+
+		Task.detached(priority: .userInitiated) {
+			var options = initialOptions
+			var index = initialIndex
+			var appliedFixes = 0
+
+			for _ in 0..<3 {
+				let cert = allCertificates.indices.contains(index) ? allCertificates[index] : nil
+				let report = SmartSigningEngine.diagnose(
+					app: app,
+					options: options,
+					selectedCertificate: cert,
+					selectedIndex: index,
+					allCertificates: allCertificates
+				)
+				guard !report.isCompatible, let fix = report.fixes.first else { break }
+
+				if let uuid = fix.certificateUUID, let newIndex = allCertificates.firstIndex(where: { $0.uuid == uuid }) {
+					index = newIndex
+				}
+				let certificateAfterFix = allCertificates.indices.contains(index) ? allCertificates[index] : nil
+
+				if let bundleID = fix.bundleIdentifier {
+					options.appIdentifier = bundleID
+				}
+				if fix.appliesEntitlements, let certificateAfterFix, let profile = certificateAfterFix.profile {
+					let effectiveID = fix.bundleIdentifier ?? options.appIdentifier ?? app.identifier ?? ""
+					if let data = SmartSigningEngine.entitlementsData(for: profile, bundleIdentifier: effectiveID) {
+						let url = FileManager.default.temporaryDirectory
+							.appendingPathComponent("OrbisEntitlements-\(UUID().uuidString).plist")
+						if (try? data.write(to: url, options: .atomic)) != nil {
+							options.appEntitlementsFile = url
+						}
+					}
+				}
+				appliedFixes += 1
+			}
+
+			let finalCert = allCertificates.indices.contains(index) ? allCertificates[index] : nil
+			let finalReport = SmartSigningEngine.diagnose(
+				app: app,
+				options: options,
+				selectedCertificate: finalCert,
+				selectedIndex: index,
+				allCertificates: allCertificates
+			)
+
+			await MainActor.run {
+				_isDiagnosing = false
+				if appliedFixes > 0 {
+					_temporaryOptions = options
+					_temporaryCertificate = index
+				}
+				if finalReport.isCompatible && appliedFixes == 0 {
+					_performSigning()
+				} else {
+					_isDiagnosisPresenting = true
+				}
+			}
+		}
+	}
+
+	private func _performSigning() {
 		let generator = UIImpactFeedbackGenerator(style: .light)
 		generator.impactOccurred()
 		_isSigning = true

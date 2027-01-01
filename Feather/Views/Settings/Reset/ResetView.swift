@@ -125,6 +125,10 @@ extension ResetView {
 	@ViewBuilder
 	private func _all() -> some View {
 		Section {
+			Button(.localized("Clear Activity History"), systemImage: "clock.arrow.circlepath") {
+				ActivityCenter.shared.clear()
+			}
+			
 			Button(.localized("Reset Settings"), systemImage: "xmark.octagon") {
 				Self.resetAlert(title: .localized("Reset Settings")) {
 					Self.resetUserDefaults()
@@ -191,6 +195,7 @@ extension ResetView {
 	
 	static func resetUserDefaults() {
 		UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier!)
+		KeychainStore.deleteAll()
 	}
 	
 	static func resetAll() {
@@ -200,6 +205,8 @@ extension ResetView {
 		deleteSignedApps()
 		deleteImportedApps()
 		resetCertificates(resetAll: true)
+		ActivityCenter.shared.clear()
+		CertificateInspector.invalidateCache()
 		resetUserDefaults()
 	}
 }

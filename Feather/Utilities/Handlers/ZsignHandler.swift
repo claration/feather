@@ -7,6 +7,7 @@
 
 import Foundation
 import Zsign
+import ZsignC
 import UIKit
 
 final class ZsignHandler {
@@ -44,19 +45,61 @@ final class ZsignHandler {
 			throw SigningFileHandlerError.missingCertifcate
 		}
 
-		let _ = Zsign.sign(
+		guard
+			let provisionPath = Storage.shared.getFile(.provision, from: cert)?.path,
+			FileManager.default.fileExists(atPath: provisionPath)
+		else {
+			throw SigningFileHandlerError.missingProvisioningProfile
+		}
+
+		guard
+			let p12Path = Storage.shared.getFile(.certificate, from: cert)?.path,
+			FileManager.default.fileExists(atPath: p12Path)
+		else {
+			throw SigningFileHandlerError.missingCertificateFile
+		}
+
+		let password = Storage.shared.password(for: cert)
+		guard p12_password_check(p12Path, password) else {
+			throw SigningFileHandlerError.invalidCertificatePassword
+		}
+
+		// Zsign reports success through its return value and the completion handler.
+		// Feather ignored the return value, which caused silent signing failures.
+		var completionSuccess = false
+		let result = Zsign.sign(
 			appPath: _appUrl.relativePath,
-			provisionPath: Storage.shared.getFile(.provision, from: cert)?.path ?? "",
-			p12Path: Storage.shared.getFile(.certificate, from: cert)?.path ?? "",
-			p12Password: cert.password ?? "",
+			provisionPath: provisionPath,
+			p12Path: p12Path,
+			p12Password: password,
 			entitlementsPath: _options.appEntitlementsFile?.path ?? "",
 			removeProvision: !_options.removeProvisioning,
 			completion: { success in
+				completionSuccess = success
 				if !success {
 					self.hadError = SigningFileHandlerError.signFailed
 				}
 			}
 		)
+
+		guard result, completionSuccess else {
+			throw SigningFileHandlerError.signFailed
+		}
+
+		// Never pretend success: verify the Mach-O signature and the embedded profile.
+		guard let executable = Bundle(url: _appUrl)?.executableURL else {
+			throw SigningFileHandlerError.appNotFound
+		}
+		guard Zsign.checkSigned(appExecutable: executable.path) else {
+			throw SigningFileHandlerError.signatureVerificationFailed
+		}
+
+		if !_options.removeProvisioning {
+			let embedded = _appUrl.appendingPathComponent("embedded.mobileprovision")
+			guard FileManager.default.fileExists(atPath: embedded.path), CertificateReader(embedded).decoded != nil else {
+				throw SigningFileHandlerError.missingEmbeddedProvision
+			}
+		}
 	}
 	
 	func adhocSign() async throws {

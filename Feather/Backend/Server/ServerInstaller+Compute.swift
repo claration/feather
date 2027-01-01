@@ -11,9 +11,13 @@ import Foundation
 import UIKit.UIGraphicsImageRenderer
 
 extension ServerInstaller {
+	private var _serverScheme: String {
+		return self.getServerMethod() == 1 ? "http" : "https"
+	}
+	
 	var plistEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = self.getServerMethod() == 1 ? "http" : "https"
+		comps.scheme = _serverScheme
 		comps.host = sni()
 		comps.path = "/\(id).plist"
 		comps.port = port
@@ -22,7 +26,7 @@ extension ServerInstaller {
 
 	var payloadEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = self.getServerMethod() == 1 ? "http" : "https"
+		comps.scheme = _serverScheme
 		comps.host = sni()
 		comps.path = "/\(id).ipa"
 		comps.port = port
@@ -31,7 +35,7 @@ extension ServerInstaller {
 	
 	var pageEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = self.getServerMethod() == 1 ? "http" : "https"
+		comps.scheme = _serverScheme
 		comps.host = sni()
 		comps.path = "/install"
 		comps.port = port
@@ -39,15 +43,18 @@ extension ServerInstaller {
 	}
 	
 	var externalServerLink: String {
-		let baseUrl = "https://api.palera.in/genPlist?bundleid=\(app.identifier!)&name=\(app.name!)&version=\(app.version!)&fetchurl=\(self.payloadEndpoint.absoluteString)"
-		let encodedBaseUrl = baseUrl.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!
-		let finalEncodedUrl = encodedBaseUrl.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
-		
-		return finalEncodedUrl
+		let bundleID = app.identifier ?? ""
+		let name = app.name ?? ""
+		let version = app.version ?? ""
+		let baseUrl = "https://api.palera.in/genPlist?bundleid=\(bundleID)&name=\(name)&version=\(version)&fetchurl=\(self.payloadEndpoint.absoluteString)"
+		return baseUrl.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? self.plistEndpoint.absoluteString
 	}
 
 	var iTunesLink: String {
-		_iTunesLink(with: plistEndpoint.absoluteString)
+		// The manifest URL must be percent-encoded inside the itms-services link.
+		let raw = plistEndpoint.absoluteString
+		let encoded = raw.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? raw
+		return _iTunesLink(with: encoded)
 	}
 	
 	var iTunesLinkExternal: String {
@@ -60,20 +67,20 @@ extension ServerInstaller {
 
 	var displayImageSmallEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = "https"
+		comps.scheme = _serverScheme
 		comps.host = sni()
 		comps.path = "/app57x57.png"
 		comps.port = port
-		return comps.url!
+		return comps.url ?? payloadEndpoint
 	}
 
 	var displayImageLargeEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = "https"
+		comps.scheme = _serverScheme
 		comps.host = sni()
 		comps.path = "/app512x512.png"
 		comps.port = port
-		return comps.url!
+		return comps.url ?? payloadEndpoint
 	}
 	
 	var displayImageSmallData: Data {
@@ -87,10 +94,24 @@ extension ServerInstaller {
 	private func _createIcon(_ r: CGFloat) -> Data {
 		let renderer = UIGraphicsImageRenderer(size: .init(width: r, height: r))
 		let image = renderer.image { ctx in
-			UIColor.tintColor.setFill()
-			ctx.fill(.init(x: 0, y: 0, width: r, height: r))
+			// Prefer the real app icon so the OTA manifest shows the correct artwork.
+			if let appDirectory = Storage.shared.getAppDirectory(for: app), let icon = iconTest(appDirectory) {
+				icon.draw(in: CGRect(x: 0, y: 0, width: r, height: r))
+				return
+			}
+			
+			let colors = [
+				UIColor(red: 0.659, green: 0.333, blue: 0.969, alpha: 1).cgColor,
+				UIColor(red: 0.231, green: 0.510, blue: 0.965, alpha: 1).cgColor
+			]
+			if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 1]) {
+				ctx.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: r, y: r), options: [])
+			} else {
+				UIColor.tintColor.setFill()
+				ctx.fill(.init(x: 0, y: 0, width: r, height: r))
+			}
 		}
-		return image.pngData()!
+		return image.pngData() ?? Data()
 	}
 
 	var html: String {

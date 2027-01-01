@@ -13,6 +13,8 @@ import Zsign
 struct CertificatesInfoView: View {
 	@Environment(\.dismiss) var dismiss
 	@State var data: Certificate?
+	@State private var _identity: CertificateIdentityInfo?
+	@State private var _isReplacingPresenting = false
 	
 	var cert: CertificatePair
 	
@@ -26,6 +28,32 @@ struct CertificatesInfoView: View {
 						.scaledToFit()
 						.frame(width: 107, height: 107)
 						.frame(maxWidth: .infinity, alignment: .center)
+				}
+				
+				Section {
+					_info(.localized("Default"), description: cert.isDefault ? "✓" : "✗")
+					if let identity = _identity {
+						if !identity.commonName.isEmpty {
+							_info(.localized("Common Name"), description: identity.commonName)
+						}
+						if let team = identity.teamIdentifier {
+							_info(.localized("Certificate Team ID"), description: team)
+						}
+					}
+					if let team = data?.TeamIdentifier.first {
+						_info(.localized("Profile Team ID"), description: team)
+					}
+					if cert.isDefault != true {
+						Button(.localized("Set as Default"), systemImage: "star") {
+							Storage.shared.setDefaultCertificate(cert)
+							OrbisHaptics.notify(.success)
+						}
+					}
+					Button(.localized("Replace Files"), systemImage: "arrow.triangle.2.circlepath") {
+						_isReplacingPresenting = true
+					}
+				} header: {
+					Text(.localized("Certificate"))
 				}
 				
 				if let data {
@@ -44,8 +72,19 @@ struct CertificatesInfoView: View {
 				NBToolbarButton(role: .close)
 			}
 		}
+		.sheet(isPresented: $_isReplacingPresenting) {
+			CertificatesAddView(replaceTarget: cert)
+		}
 		.onAppear {
 			data = Storage.shared.getProvisionFileDecoded(for: cert)
+		}
+		.task(id: cert.uuid) {
+			guard let url = Storage.shared.getFile(.certificate, from: cert) else { return }
+			let password = Storage.shared.password(for: cert)
+			let identity = await Task.detached(priority: .utility) {
+				CertificateInspector.inspect(p12URL: url, password: password)
+			}.value
+			_identity = identity
 		}
 	}
 }

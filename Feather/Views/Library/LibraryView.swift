@@ -29,6 +29,7 @@ struct LibraryView: View {
 	
 	@State private var _searchText = ""
 	@State private var _selectedScope: Scope = .all
+	@AppStorage("Orbis.librarySort") private var _sortRaw: Int = 0
 	
 	
 	@Namespace private var _namespace
@@ -42,11 +43,35 @@ struct LibraryView: View {
 	}
 	
 	private var _filteredSignedApps: [Signed] {
-		filteredAndSortedApps(from: _signedApps)
+		_sortedApps(filteredAndSortedApps(from: _signedApps))
 	}
 	
 	private var _filteredImportedApps: [Imported] {
-		filteredAndSortedApps(from: _importedApps)
+		_sortedApps(filteredAndSortedApps(from: _importedApps))
+	}
+	
+	// 0 = newest first, 1 = name (A-Z), 2 = version
+	private func _sortedApps<T: NSManagedObject>(_ apps: [T]) -> [T] {
+		switch _sortRaw {
+		case 1:
+			return apps.sorted {
+				let lhs = ($0.value(forKey: "name") as? String) ?? ""
+				let rhs = ($1.value(forKey: "name") as? String) ?? ""
+				return lhs.localizedCaseInsensitiveCompare(rhs) == .orderedAscending
+			}
+		case 2:
+			return apps.sorted {
+				let lhs = ($0.value(forKey: "version") as? String) ?? ""
+				let rhs = ($1.value(forKey: "version") as? String) ?? ""
+				return lhs.localizedStandardCompare(rhs) == .orderedDescending
+			}
+		default:
+			return apps.sorted {
+				let lhs = ($0.value(forKey: "date") as? Date) ?? .distantPast
+				let rhs = ($1.value(forKey: "date") as? Date) ?? .distantPast
+				return lhs > rhs
+			}
+		}
 	}
 	
 	// MARK: Fetch
@@ -155,6 +180,15 @@ struct LibraryView: View {
 						_bulkDeleteSelectedApps()
 					}
 				} else {
+					ToolbarItem(placement: .topBarTrailing) {
+						Menu {
+							_sortActions()
+						} label: {
+							Image(systemName: "arrow.up.arrow.down")
+						}
+						.accessibilityLabel(.localized("Sort"))
+					}
+					
 					ToolbarItem(placement: .topBarTrailing) {
 						Button {
 							Task {
@@ -265,6 +299,25 @@ extension LibraryView {
 		}
 		Button(.localized("Import from URL"), systemImage: "globe") {
 			_isDownloadingPresenting = true
+		}
+	}
+	
+	@ViewBuilder
+	private func _sortActions() -> some View {
+		Button {
+			_sortRaw = 0
+		} label: {
+			Label(.localized("Newest First"), systemImage: _sortRaw == 0 ? "checkmark" : "clock")
+		}
+		Button {
+			_sortRaw = 1
+		} label: {
+			Label(.localized("Name (A-Z)"), systemImage: _sortRaw == 1 ? "checkmark" : "textformat.abc")
+		}
+		Button {
+			_sortRaw = 2
+		} label: {
+			Label(.localized("Version"), systemImage: _sortRaw == 2 ? "checkmark" : "tag")
 		}
 	}
 }

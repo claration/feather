@@ -50,6 +50,14 @@ struct AppearanceView: View {
 				.pickerStyle(.segmented)
 			}
 			
+			Section {
+				NavigationLink(destination: OrbisDesignSettingsView()) {
+					Label(.localized("Design & Liquid Glass"), systemImage: "sparkles")
+				}
+			} footer: {
+				Text(.localized("Configure Liquid Glass, Apple Intelligence colors, True Black, animations and haptics. True Black always uses a dark appearance."))
+			}
+			
 			NBSection(.localized("Theme")) {
 				AppearanceTintColorView()
 					.listRowInsets(EdgeInsets())
